@@ -4,7 +4,7 @@ import Home from './pages/Home';
 function App() {
   return (
     <div style={{ padding: '1rem' }}>
-      <h1>MTG App</h1>
+      <h1 style={{ padding: '1rem', textAlign: 'center' }}>MTG App</h1>
       <Home />
     </div>
   );
