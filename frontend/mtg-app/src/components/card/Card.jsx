@@ -1,44 +1,35 @@
 import React, { useState } from "react";
 import CardPreview from "../cardpreview/CardPreview";
 import "./Card.css";
+import { extractCardData } from '../../utils/cardData';
 
-const Card = ({ card }) => {
+
+const Card = ({ card, onCardClick }) => {
   const [isFlipped, setIsFlipped] = useState(false);
   const isDoubleFaced = card.card_faces?.length === 2;
 
   const [showPreview, setShowPreview] = useState(false);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
 
-  const frontImage =
-    card.image_uris?.normal || card.card_faces?.[0]?.image_uris?.normal;
-  const backImage = isDoubleFaced
-    ? card.card_faces[1].image_uris?.normal
-    : null;
+  const { frontImage, backImage } = extractCardData(card);
 
-  const manaCost = card.mana_cost || card.card_faces?.[0]?.mana_cost;
-  const typeLine = card.type_line || card.card_faces?.[0]?.type_line;
-  const oracleText = card.oracle_text || card.card_faces?.[0]?.oracle_text;
-
-  const handleClick = () => {
-    if (isDoubleFaced) setIsFlipped(!isFlipped);
+  const handleMouseMove = (e) => {
+    const offsetX = 20;
+    const offsetY = 20;
+    setMousePos({
+      x: e.pageX + offsetX,
+      y: e.pageY + offsetY,
+    });
   };
 
   return (
     <div className="card-wrapper">
       <div
         className="card"
-        onClick={handleClick}
+        onClick={() => onCardClick?.(card)} // clicking card opens profile
         onMouseEnter={() => setShowPreview(true)}
         onMouseLeave={() => setShowPreview(false)}
-        onMouseMove={(e) => {
-          const offsetX = 20;
-          const offsetY = 20;
-          setMousePos({
-            x: e.pageX + offsetX,
-            y: e.pageY + offsetY,
-          });
-        }}
-        
+        onMouseMove={handleMouseMove}
       >
         <div className={`card-inner ${isFlipped ? "flipped" : ""}`}>
           <div className="card-face front">
@@ -52,11 +43,18 @@ const Card = ({ card }) => {
         </div>
 
         {isDoubleFaced && (
-          <img src="./cycle.png" alt="Flip icon" className="flip-icon" />
+          <img
+            src="./cycle.png"
+            alt="Flip icon"
+            className="flip-icon"
+            onClick={(e) => {
+              e.stopPropagation(); // prevents triggering card click for flip
+              setIsFlipped(!isFlipped);
+            }}
+          />
         )}
       </div>
 
-      {/* ✅ Preview positioned outside flipable card */}
       {showPreview && (
         <CardPreview
           card={card}

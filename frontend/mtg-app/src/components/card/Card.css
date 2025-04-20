@@ -110,8 +110,6 @@
   transform: rotateY(180deg);
 }
 
-
-/* Card back styles */
 .mana-cost {
   position: absolute;
   top: 10px;
