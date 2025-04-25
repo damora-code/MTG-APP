@@ -12,6 +12,9 @@ const PORT = process.env.PORT || 5000;
 
 app.use(cors());
 app.use(express.json());
+app.get("/", (req, res) => {
+    res.send("MTG Backend is live! 🎉 Try /cards?q=angel");
+});
 
 app.use('/api/cards', cardsRoute);
 
