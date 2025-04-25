@@ -1,6 +1,6 @@
 const BASE_URL =
   process.env.NODE_ENV === "production"
-    ? "mtg-app-backend-7c170e7e1298.herokuapp.com/api"
+    ? "https:mtg-app-backend-7c170e7e1298.herokuapp.com/api"
     : "http://localhost:5000/api";
 
 export const fetchCards = async (query) => {
@@ -13,4 +13,3 @@ export const fetchCards = async (query) => {
     return [];
   }
 };
- 
