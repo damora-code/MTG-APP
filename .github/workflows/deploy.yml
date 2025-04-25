@@ -3,7 +3,7 @@ name: Deploy App to GitHub Pages
 on:
   push:
     branches:
-      - master  # Trigger the workflow on push to the master branch 
+      - main  # Trigger the workflow on push to the master branch 
       # Change to 'main' if your default branch is named 'main'
 
 jobs:
