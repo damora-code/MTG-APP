@@ -28,7 +28,6 @@ jobs:
         working-directory: frontend/mtg-app
         run: npm run build
 
-      # 👇 Add this step to inspect the build output
       - name: List build directory contents
         run: ls -la frontend/mtg-app/build
 
