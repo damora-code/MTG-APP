@@ -3,9 +3,8 @@ name: Deploy App to GitHub Pages
 on:
   push:
     branches:
-      - main # Trigger the workflow on push to the master branch
-      # Change to 'main' if your default branch is named 'main'
-      
+      - main
+
 permissions:
   contents: write
 
@@ -14,10 +13,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v3
 
       - name: Set up Node.js
-        uses: actions/setup-node@v2
+        uses: actions/setup-node@v3
         with:
           node-version: "16"
 
@@ -29,8 +28,12 @@ jobs:
         working-directory: frontend/mtg-app
         run: npm run build
 
+      # 👇 Add this step to inspect the build output
+      - name: List build directory contents
+        run: ls -la frontend/mtg-app/build
+
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v3
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./build
+          publish_dir: frontend/mtg-app/build
