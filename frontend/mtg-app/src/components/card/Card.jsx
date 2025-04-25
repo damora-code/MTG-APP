@@ -3,6 +3,7 @@ import CardPreview from "../cardpreview/CardPreview";
 import "./Card.css";
 import { extractCardData } from "../../utils/cardData";
 
+
 const Card = ({ card, onCardClick }) => {
   const [isFlipped, setIsFlipped] = useState(false);
   const isDoubleFaced = card.card_faces?.length === 2;

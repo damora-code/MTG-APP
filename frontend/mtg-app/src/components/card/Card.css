@@ -157,3 +157,12 @@
   font-weight: 400;
   white-space: pre-line; /* to preserve line breaks from oracle_text */
 }
+
+/* mana symbol styles */
+.mana-symbol {
+  width: 18px;
+  height: 18px;
+  margin-left: 0.1rem;
+  vertical-align: middle;
+  transition: transform 0.2s ease;
+}

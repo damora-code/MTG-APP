@@ -92,6 +92,13 @@
   margin-bottom: 0.5rem;
 }
 
+.mana-symbol {
+  width: 18px;
+  height: 18px;
+  margin-left: 0.1rem;
+  vertical-align: middle;
+}
+
 .type-line {
   font-style: italic;
   color: #ccc;
@@ -119,3 +126,29 @@
   cursor: pointer;
   z-index: 999;
 }
+
+
+/* card actions  */
+.card-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+.action-btn {
+  font-size: 0.9rem;
+  background: var(--accent);
+  color: #000;
+  padding: 0.5rem 1rem;
+  border-radius: var(--border-radius);
+  font-weight: 500;
+  box-shadow: var(--shadow);
+  transition: 0.2s ease transform;
+}
+
+.action-btn:hover {
+  transform: scale(1.05);
+}
+

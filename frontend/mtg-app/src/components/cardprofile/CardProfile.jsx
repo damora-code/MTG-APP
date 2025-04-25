@@ -1,9 +1,11 @@
-import React, { useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import "./CardProfile.css";
 import { extractCardData } from "../../utils/cardData";
 import { capitalizeFirstLetter } from "../../utils/stringUtils";
+import { convertMana } from "../../utils/manaConverter";
 
 const CardProfile = ({ card, onClose }) => {
+  // get card data from the card object
   const {
     manaCost,
     frontImage,
@@ -13,7 +15,10 @@ const CardProfile = ({ card, onClose }) => {
     setName,
     artist,
     flavorText,
-  } = extractCardData(card); // get card data from the card object
+  } = extractCardData(card);
+
+  // set state for mana conversion
+  const [manaSymbols, setManaSymbols] = useState(['']);
 
   // scroll lock when profile open
   useEffect(() => {
@@ -40,6 +45,11 @@ const CardProfile = ({ card, onClose }) => {
     };
   }, []);
 
+  // convert mana cost to symbols
+  useEffect(() => {
+    convertMana(manaCost, setManaSymbols);
+  }, [manaCost]);
+
   return (
     <div className="card-profile-backdrop" onClick={onClose}>
       <div className="card-profile" onClick={(e) => e.stopPropagation()}>
@@ -50,7 +60,15 @@ const CardProfile = ({ card, onClose }) => {
         <div className="card-profile-content">
           <div className="card-profile-left">
             <img src={frontImage} alt={card.name} className="card-img" />
-            <div className="card-actions-placeholder">Coming soon...</div>
+            <p className="card-actions-placeholder">Coming soon...</p>
+            <li className="artist-text">Add to proxy list</li>
+            <li className="artist-text">Add to wishlist</li>
+            <li className="artist-text">Add to collection</li>
+
+            {/* Features to add */}
+            {/* <button className="action-btn">Add to proxy list</button>
+            <button className="action-btn">Add to collection</button>
+            <button className="action-btn">Add to wishlist</button> */}
           </div>
 
           <div className="card-profile-right">
@@ -70,7 +88,7 @@ const CardProfile = ({ card, onClose }) => {
             <p className="card-meta">
               {capitalizeFirstLetter(rarity)} — {setName}
             </p>
-            <p className="mana-cost">{manaCost}</p>
+            <div className="mana-cost">{manaSymbols}</div>
             <p className="type-line">{typeLine}</p>
             <p className="card-oracle-text">{oracleText}</p>
 
