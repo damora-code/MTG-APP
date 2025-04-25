@@ -59,3 +59,22 @@
   word-break: break-word;
   color: #f1f1f1;
 }
+
+.card-meta {
+  font-size: 0.9rem;
+  color: #bbb;
+  margin-bottom: 0.5rem;
+}
+
+.flavor-text {
+  font-style: italic;
+  color: #aaa;
+  margin-top: 1rem;
+  font-size: 0.95rem;
+}
+
+.artist-text {
+  font-size: 0.85rem;
+  color: #777;
+  margin-top: 1rem;
+}

@@ -1,9 +1,19 @@
 import React, { useEffect } from "react";
 import "./CardProfile.css";
 import { extractCardData } from "../../utils/cardData";
+import { capitalizeFirstLetter } from "../../utils/stringUtils";
 
 const CardProfile = ({ card, onClose }) => {
-  const { manaCost, frontImage, typeLine, oracleText } = extractCardData(card);
+  const {
+    manaCost,
+    frontImage,
+    typeLine,
+    oracleText,
+    rarity,
+    setName,
+    artist,
+    flavorText,
+  } = extractCardData(card); // get card data from the card object
 
   // scroll lock when profile open
   useEffect(() => {
@@ -44,10 +54,28 @@ const CardProfile = ({ card, onClose }) => {
           </div>
 
           <div className="card-profile-right">
-            <h2 className="card-name-title">{card.name}</h2>
+            {/* handle both names for double-faced cards */}
+            {card.name.includes("//") ? (
+              <h2 className="card-name-title">
+                {card.name.split("//")[0].trim()}
+                <br />
+                <span className="card-profile-name-secondary">
+                  {card.name.split("//")[1].trim()}
+                </span>
+              </h2>
+            ) : (
+              <h2 className="card-name-title">{card.name}</h2>
+            )}
+
+            <p className="card-meta">
+              {capitalizeFirstLetter(rarity)} — {setName}
+            </p>
             <p className="mana-cost">{manaCost}</p>
             <p className="type-line">{typeLine}</p>
             <p className="card-oracle-text">{oracleText}</p>
+
+            {flavorText && <p className="flavor-text">"{flavorText}"</p>}
+            <p className="artist-text">Art by {artist}</p>
           </div>
         </div>
       </div>

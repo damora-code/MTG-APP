@@ -38,11 +38,22 @@
 }
 
 .card-name {
-  margin-top: 0.5rem;
-  font-weight: 500;
-  font-size: 0.95rem;
   text-align: center;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--text-dark);
+  margin-top: 0.5rem;
+  line-height: 1.2;
+  word-break: break-word;
+  
 }
+
+.card-name-secondary {
+  font-size: 0.95rem;
+  font-weight: 400;
+  color: #826565;
+}
+
 
 /* Add hover effect to the card text */
 .card::after {

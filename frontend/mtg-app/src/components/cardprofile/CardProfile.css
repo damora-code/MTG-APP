@@ -72,8 +72,17 @@
 }
 
 .card-name-title {
-  font-size: 1.6rem;
-  margin-bottom: 0.5rem;
+  font-size: 1.4rem;
+  font-weight: 600;
+  word-break: break-word;
+  text-align: center;
+  line-height: 1.3;
+}
+
+.card-profile-name-secondary {
+  font-size: 1.2rem;
+  font-weight: 500;
+  color: #ccc;
 }
 
 .mana-cost {

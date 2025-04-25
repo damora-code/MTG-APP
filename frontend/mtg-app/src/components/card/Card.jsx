@@ -1,8 +1,7 @@
 import React, { useState } from "react";
 import CardPreview from "../cardpreview/CardPreview";
 import "./Card.css";
-import { extractCardData } from '../../utils/cardData';
-
+import { extractCardData } from "../../utils/cardData";
 
 const Card = ({ card, onCardClick }) => {
   const [isFlipped, setIsFlipped] = useState(false);
@@ -61,8 +60,18 @@ const Card = ({ card, onCardClick }) => {
           position={{ top: `${mousePos.y}px`, left: `${mousePos.x}px` }}
         />
       )}
-
-      <p className="card-name">{card.name}</p>
+      {/* logic for displaying card name if double sides */}
+      {card.name.includes("//") ? (
+        <p className="card-name">
+          {card.name.split("//")[0].trim()}
+          <br />
+          <span className="card-name-secondary">
+            {card.name.split("//")[1].trim()}
+          </span>
+        </p>
+      ) : (
+        <p className="card-name">{card.name}</p>
+      )}
     </div>
   );
 };
