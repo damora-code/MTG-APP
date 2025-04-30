@@ -3,7 +3,6 @@ import CardPreview from "../cardpreview/CardPreview";
 import "./Card.css";
 import { extractCardData } from "../../utils/cardData";
 
-
 const Card = ({ card, onCardClick }) => {
   const [isFlipped, setIsFlipped] = useState(false);
   const isDoubleFaced = card.card_faces?.length === 2;
@@ -44,9 +43,9 @@ const Card = ({ card, onCardClick }) => {
 
         {isDoubleFaced && (
           <img
-            src="./cycle.png"
+            src={`${process.env.PUBLIC_URL}/cycle.png`}
             alt="Flip icon"
-            className="flip-icon"
+            className="card-flip-icon"
             onClick={(e) => {
               e.stopPropagation(); // prevents triggering card click for flip
               setIsFlipped(!isFlipped);

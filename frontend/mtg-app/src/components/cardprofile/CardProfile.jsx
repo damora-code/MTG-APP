@@ -1,26 +1,32 @@
 import React, { useState, useEffect } from "react";
 import "./CardProfile.css";
-import { extractCardData } from "../../utils/cardData";
 import { capitalizeFirstLetter } from "../../utils/stringUtils";
 import { convertMana } from "../../utils/manaConverter";
 
 const CardProfile = ({ card, onClose }) => {
-  // get card data from the card object
-  const {
-    manaCost,
-    frontImage,
-    typeLine,
-    oracleText,
-    rarity,
-    setName,
-    artist,
-    flavorText,
-  } = extractCardData(card);
+  const [isFlipped, setIsFlipped] = useState(false);
+  const [manaSymbols, setManaSymbols] = useState([""]);
 
-  // set state for mana conversion
-  const [manaSymbols, setManaSymbols] = useState(['']);
+  const isDoubleFaced = card.card_faces?.length === 2;
 
-  // scroll lock when profile open
+  const currentFace =
+    isFlipped && isDoubleFaced
+      ? card.card_faces[1]
+      : card.card_faces?.[0] || card;
+
+  const frontImage =
+    card.image_uris?.normal || card.card_faces?.[0]?.image_uris?.normal;
+  const backImage = card.card_faces?.[1]?.image_uris?.normal;
+
+  const rarity = card.rarity;
+  const setName = card.set_name;
+  const artist = card.artist;
+
+  const manaCost = currentFace.mana_cost;
+  const typeLine = currentFace.type_line;
+  const oracleText = currentFace.oracle_text;
+  const flavorText = currentFace.flavor_text;
+
   useEffect(() => {
     document.body.style.overflow = "hidden";
     return () => {
@@ -28,7 +34,6 @@ const CardProfile = ({ card, onClose }) => {
     };
   }, []);
 
-  // escape key to close profile
   useEffect(() => {
     const handleKey = (e) => {
       if (e.key === "Escape") onClose();
@@ -37,15 +42,6 @@ const CardProfile = ({ card, onClose }) => {
     return () => window.removeEventListener("keydown", handleKey);
   }, [onClose]);
 
-  // close profile when clicking outside of it
-  useEffect(() => {
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = "auto";
-    };
-  }, []);
-
-  // convert mana cost to symbols
   useEffect(() => {
     convertMana(manaCost, setManaSymbols);
   }, [manaCost]);
@@ -56,23 +52,44 @@ const CardProfile = ({ card, onClose }) => {
         <button className="close-btn" onClick={onClose}>
           ×
         </button>
-
         <div className="card-profile-content">
+          {/* LEFT SIDE */}
           <div className="card-profile-left">
-            <img src={frontImage} alt={card.name} className="card-img" />
-            <p className="card-actions-placeholder">Coming soon...</p>
-            <li className="artist-text">Add to proxy list</li>
-            <li className="artist-text">Add to wishlist</li>
-            <li className="artist-text">Add to collection</li>
+            <div className="card-image-block">
+              <div
+                className={`card-flip-container ${isFlipped ? "flipped" : ""}`}
+              >
+                <div className="card-flip-inner">
+                  <div className="card-face front">
+                    <img src={frontImage} alt={`${card.name} front`} />
+                  </div>
+                  {isDoubleFaced && (
+                    <div className="card-face back">
+                      <img src={backImage} alt={`${card.name} back`} />
+                    </div>
+                  )}
+                </div>
+                {isDoubleFaced && (
+                  <img
+                    src={`${process.env.PUBLIC_URL}/cycle.png`}
+                    alt="Flip card"
+                    className="profile-flip-icon"
+                    onClick={() => setIsFlipped((prev) => !prev)}
+                  />
+                )}
+              </div>
+            </div>
 
-            {/* Features to add */}
-            {/* <button className="action-btn">Add to proxy list</button>
-            <button className="action-btn">Add to collection</button>
-            <button className="action-btn">Add to wishlist</button> */}
+            <p className="card-actions-placeholder">Coming soon...</p>
+            <div className="card-actions">
+              <button className="action-btn">Add to Deck</button>
+              <button className="action-btn">Save as Proxy</button>
+              <button className="action-btn">Favorite</button>
+            </div>
           </div>
 
+          {/* RIGHT SIDE */}
           <div className="card-profile-right">
-            {/* handle both names for double-faced cards */}
             {card.name.includes("//") ? (
               <h2 className="card-name-title">
                 {card.name.split("//")[0].trim()}
@@ -84,14 +101,12 @@ const CardProfile = ({ card, onClose }) => {
             ) : (
               <h2 className="card-name-title">{card.name}</h2>
             )}
-
             <p className="card-meta">
               {capitalizeFirstLetter(rarity)} — {setName}
             </p>
-            <div className="mana-cost">{manaSymbols}</div>
+            <div className="mana-row">{manaSymbols}</div>
             <p className="type-line">{typeLine}</p>
             <p className="card-oracle-text">{oracleText}</p>
-
             {flavorText && <p className="flavor-text">"{flavorText}"</p>}
             <p className="artist-text">Art by {artist}</p>
           </div>
@@ -100,4 +115,5 @@ const CardProfile = ({ card, onClose }) => {
     </div>
   );
 };
+
 export default CardProfile;

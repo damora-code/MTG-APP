@@ -5,7 +5,7 @@ import { fetchCardsFromScryfall } from '../api/scryfall.js';
 const router = Router();
 
 router.get('/', async (req, res) => {
-    const { q = 'lightning bolt' } = req.query;
+    const { q = '' } = req.query;
   
     try {
       const cards = await fetchCardsFromScryfall(q);
