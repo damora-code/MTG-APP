@@ -3,7 +3,7 @@ import CardPreview from "../cardpreview/CardPreview";
 import "./Card.css";
 import { extractCardData } from "../../utils/cardData";
 
-const Card = ({ card, onCardClick }) => {
+const Card = ({ card, onCardClick, animationDelay = 0 }) => {
   const [isFlipped, setIsFlipped] = useState(false);
   const isDoubleFaced = card.card_faces?.length === 2;
 
@@ -24,8 +24,9 @@ const Card = ({ card, onCardClick }) => {
   return (
     <div className="card-wrapper">
       <div
-        className="card"
-        onClick={() => onCardClick?.(card)} // clicking card opens profile
+        className="card card-animated"
+        style={{ animationDelay: `${animationDelay}ms` }}
+        onClick={() => onCardClick(card)} // clicking card opens profile
         onMouseEnter={() => setShowPreview(true)}
         onMouseLeave={() => setShowPreview(false)}
         onMouseMove={handleMouseMove}

@@ -9,8 +9,13 @@ const CardList = ({ cards, showNoResults, onCardClick }) => {
 
   return (
     <div className="card-list">
-      {cards.map((card) => (
-        <Card key={card.id} card={card} onCardClick={onCardClick} />
+      {cards.map((card, index) => (
+        <Card
+          key={card.id}
+          card={card}
+          onCardClick={onCardClick}
+          animationDelay={index * 50}
+        />
       ))}
     </div>
   );
