@@ -8,12 +8,18 @@ import aiRoute from './routes/ai.js';
 dotenv.config();
 
 const app = express();
+const allowedOrigins = [process.env.LOCAL_ORIGIN, process.env.PROD_ORIGIN];
 
 app.use(cors({
-    origin: 'https://damora-code.github.io',
-    methods: ['GET', 'POST'],
-    credentials: false
-  }));
+    origin: function (origin, callback) {
+        // allow requests with no origin (like curl/postman)
+        if (!origin || allowedOrigins.includes(origin)) {
+            return callback(null, true);
+        }
+        return callback(new Error('Not allowed by CORS'));
+    },
+    credentials: true
+}));
 
 app.use(express.json());
 
