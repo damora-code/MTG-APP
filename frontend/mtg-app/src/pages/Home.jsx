@@ -1,13 +1,13 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import SearchBar from "../components/searchbar/SearchBar";
 import CardList from "../components/cardlist/CardList";
-import { fetchCards } from "../api/cards";
+import { fetchCards } from "../api/cards"; //scryfall
+import { aiQuery } from "../api/ai"; //ai
 import CardProfile from "../components/cardprofile/CardProfile";
 
 const Home = () => {
   // states to manage cards, search query, input
   const [cards, setCards] = useState([]);
-  const [query, setQuery] = useState("");
   const [input, setInput] = useState("");
   // state to manage search status and no results message
   const [hasSearched, setHasSearched] = useState(false);
@@ -15,29 +15,39 @@ const Home = () => {
   // state to manage selected card
   const [selectedCard, setSelectedCard] = useState(null);
 
-  // function to handle search input and set the query
-  const handleSearch = (e) => {
+  // function to handle search input and fetch cards
+  const handleSearch = async (e) => {
     e.preventDefault();
+    if (!input.trim()) return;
+  
     setHasSearched(true);
-    setQuery(input);
+    setShowNoResults(false);
+  
+    try {
+      // ask the AI to interpret users query
+      const aiQueryString = await aiQuery(input);
+  
+      if (!aiQueryString) {
+        throw new Error("AI couldn't interpret the query.");
+      }
+  
+      // use AI translated query to fetch cards
+      const results = await fetchCards(aiQueryString);
+      setCards(results);
+  
+      // handle no results
+      if (results.length === 0 && hasSearched) {
+        setTimeout(() => setShowNoResults(true), 100);
+      }
+    } catch (err) {
+      console.error("Search failed:", err.message);
+      setCards([]);
+      setShowNoResults(true);
+    }
+  
     setInput("");
   };
-
-  // effect to fetch cards from query
-  useEffect(() => {
-    if (query.trim()) {
-      setShowNoResults(false); // reset before search
-      fetchCards(query).then((results) => {
-        setCards(results);
-        if (results.length === 0 && hasSearched) {
-          setTimeout(() => setShowNoResults(true), 100);
-        }
-      });
-    } else {
-      setCards([]);
-      setShowNoResults(false);
-    }
-  }, [query, hasSearched]);
+  
 
   return (
     <div>

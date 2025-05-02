@@ -3,7 +3,7 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 
 import cardsRoute from './routes/cards.js';
-
+import aiRoute from './routes/ai.js';
 
 dotenv.config();
 
@@ -14,10 +14,11 @@ app.use(cors());
 app.use(express.json());
 
 app.get("/", (req, res) => {
-    res.send("MTG Backend is live! 🎉 Try /cards?q=angel");
+    res.send("MTG Backend is live! ------ Try /api/cards?q=angel");
 });
 
-app.use('/api/cards', cardsRoute);
+app.use('/api/cards', cardsRoute); //scryfall
+app.use('/api/ai', aiRoute); //openai
 
 app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
