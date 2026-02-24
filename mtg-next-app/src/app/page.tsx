@@ -1,65 +1,217 @@
-import Image from "next/image";
+'use client';
+
+import { useState, useCallback } from 'react';
+import Image from 'next/image';
+import CardProfile from '@/components/CardProfile';
+import type { Card } from '@/lib/types';
+
+function CardDisplay({ card, onCardClick }: { card: Card; onCardClick: (card: Card) => void }) {
+  const [isFlipped, setIsFlipped] = useState(false);
+
+  const isDoubleFaced = card.card_faces && card.card_faces.length > 1;
+  const frontImage = card.image_uris?.normal || card.card_faces?.[0]?.image_uris?.normal;
+  const backImage = card.card_faces?.[1]?.image_uris?.normal;
+
+  return (
+    <div className="flex flex-col items-center group cursor-pointer">
+      <div
+        className="relative w-full aspect-[3/4] transition-all duration-300 ease-out transform group-hover:scale-105 group-hover:shadow-[0_12px_32px_rgba(0,0,0,0.6)] rounded-[4.75%/3.5%] cursor-pointer"
+        style={{ perspective: '1000px' }}
+        onClick={() => isDoubleFaced ? setIsFlipped(f => !f) : onCardClick(card)}
+      >
+        {/* 3D flip wrapper */}
+        <div
+          className="relative w-full h-full transition-transform duration-500"
+          style={{
+            transformStyle: 'preserve-3d',
+            transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
+          }}
+        >
+          {/* Front */}
+          <div className="absolute inset-0" style={{ backfaceVisibility: 'hidden' }}>
+            {frontImage ? (
+              <Image src={frontImage} alt={card.name} fill
+                className="rounded-[4.75%/3.5%] object-cover shadow-lg" unoptimized />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center bg-zinc-800 rounded-[4.75%/3.5%] text-zinc-500 italic text-sm">
+                No Image
+              </div>
+            )}
+          </div>
+
+          {/* Back */}
+          {isDoubleFaced && backImage && (
+            <div className="absolute inset-0" style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}>
+              <Image src={backImage} alt={`${card.name} (back)`} fill
+                className="rounded-[4.75%/3.5%] object-cover shadow-lg" unoptimized />
+            </div>
+          )}
+        </div>
+
+        {/* Hover action buttons */}
+        <div className="absolute bottom-3 right-3 z-20 flex gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+          {/* Flip button — only for double faced */}
+          {isDoubleFaced && (
+            <button
+              title="Flip card"
+              onClick={(e) => { e.stopPropagation(); setIsFlipped(f => !f); }}
+              className="bg-white/85 hover:bg-white p-1.5 rounded-full shadow-md transition-transform hover:scale-110"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
+                className="text-zinc-900">
+                <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+                <path d="M21 3v5h-5" />
+              </svg>
+            </button>
+          )}
+
+          {/* Profile button — always available */}
+          <button
+            title="View card details"
+            onClick={(e) => { e.stopPropagation(); onCardClick(card); }}
+            className="bg-white/85 hover:bg-white p-1.5 rounded-full shadow-md transition-transform hover:scale-110"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+              fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
+              className="text-zinc-900">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 16v-4" /><path d="M12 8h.01" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      {/* Card label */}
+      <div className="mt-4 text-center w-full px-1">
+        <h3 className="text-base font-semibold tracking-wide text-zinc-100 group-hover:text-orange-400 transition-colors duration-200 leading-tight">
+          {card.name.includes('//') ? (
+            <>
+              <span>{card.name.split('//')[0].trim()}</span>
+              <br />
+              <span className="text-xs font-normal text-zinc-500">{card.name.split('//')[1].trim()}</span>
+            </>
+          ) : card.name}
+        </h3>
+        <p className="text-zinc-600 text-xs uppercase tracking-widest font-semibold mt-1">
+          {(isFlipped && card.card_faces?.[1]?.type_line) || card.card_faces?.[0]?.type_line || card.type_line}
+        </p>
+      </div>
+    </div>
+  );
+}
 
 export default function Home() {
+  const [query, setQuery] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [cards, setCards] = useState<Card[]>([]);
+  const [error, setError] = useState('');
+  const [selectedCard, setSelectedCard] = useState<Card | null>(null);
+
+
+
+  const handleSearch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!query) return;
+
+    setLoading(true);
+    setError('');
+
+    try {
+      const aiRes = await fetch('/api/ai', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: query }),
+      });
+      const aiData = await aiRes.json();
+      if (aiData.error) throw new Error(aiData.error);
+
+      const cardsRes = await fetch(`/api/cards?q=${encodeURIComponent(aiData.query)}`);
+      const cardsData = await cardsRes.json();
+      if (cardsData.error) throw new Error(cardsData.error);
+
+      setCards(cardsData);
+    } catch (err: any) {
+      setError(err.message || 'Something went wrong');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <div className="min-h-screen bg-[#0a0a0a] text-zinc-100 font-sans selection:bg-orange-500/30">
+      {/* Background radial glow */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute -top-[10%] -left-[10%] w-[50%] h-[50%] bg-orange-950/20 rounded-full blur-[120px]" />
+        <div className="absolute -bottom-[10%] -right-[10%] w-[50%] h-[50%] bg-blue-950/20 rounded-full blur-[120px]" />
+      </div>
+
+      <main className="relative z-10 max-w-7xl mx-auto px-6 py-16">
+        <header className="mb-20 text-center">
+          <h1 className="text-6xl font-bold tracking-tighter mb-6 bg-gradient-to-b from-white to-zinc-500 bg-clip-text text-transparent italic">
+            Gemini Planeswalker
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="text-zinc-400 text-xl max-w-2xl mx-auto font-light">
+            An elegant gateway to the Multiverse. Powered by Gemini 2.0.
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+        </header>
+
+        <section className="mb-24">
+          <form onSubmit={handleSearch} className="max-w-3xl mx-auto relative group">
+            <div className="absolute -inset-1 bg-gradient-to-r from-orange-500 to-blue-600 rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200" />
+            <div className="relative">
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search by name (e.g. Delver of Secrets) or description..."
+                className="w-full bg-black border border-zinc-800 rounded-xl py-5 px-8 text-xl focus:outline-none focus:border-zinc-700 transition-all duration-300"
+              />
+              <button
+                type="submit"
+                disabled={loading}
+                className="absolute right-3 top-3 bottom-3 bg-zinc-100 hover:bg-white disabled:bg-zinc-800 text-black font-bold px-8 rounded-lg transition-all duration-200 flex items-center gap-2"
+              >
+                {loading ? (
+                  <div className="w-5 h-5 border-2 border-black/30 border-t-black rounded-full animate-spin" />
+                ) : (
+                  'Invoke'
+                )}
+              </button>
+            </div>
+          </form>
+          {error && <p className="text-center mt-6 text-red-500 font-medium">{error}</p>}
+        </section>
+
+        <section>
+          {cards.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-10">
+              {cards.map((card) => (
+                <CardDisplay
+                  key={card.id}
+                  card={card}
+                  onCardClick={setSelectedCard}
+                />
+              ))}
+            </div>
+          ) : !loading && query && (
+            <div className="text-center py-32">
+              <div className="inline-block p-12 rounded-full bg-zinc-900/50 backdrop-blur-2xl border border-zinc-800/50 mb-8">
+                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" className="text-zinc-700 mx-auto">
+                  <circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" />
+                </svg>
+              </div>
+              <p className="text-zinc-500 text-2xl font-light italic">The Multiverse remains silent. Try another incantation.</p>
+            </div>
+          )}
+        </section>
       </main>
+
+
+      {/* Card Profile Modal */}
+      {selectedCard && (
+        <CardProfile card={selectedCard} onClose={() => setSelectedCard(null)} />
+      )}
     </div>
   );
 }
