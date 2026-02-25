@@ -135,6 +135,7 @@ export default function Home() {
       setError(err.message || 'Something went wrong');
     } finally {
       setLoading(false);
+      setQuery('');
     }
   };
 
