@@ -5,6 +5,40 @@ import Image from 'next/image';
 import CardProfile from '@/components/CardProfile';
 import type { Card } from '@/lib/types';
 
+function CardSkeleton() {
+  return (
+    <div className="flex flex-col items-center">
+      <div className="relative w-full aspect-[3/4] rounded-[4.75%/3.5%] overflow-hidden bg-gradient-to-r from-zinc-800 via-zinc-700 to-zinc-800 animate-pulse" style={{ animation: 'float 4s ease-in-out infinite' }}>
+        {/* Shimmer sweep effect */}
+        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent" style={{ animation: 'shimmerSweep 2s ease-in-out infinite' }} />
+        
+        {/* Glow border */}
+        <div className="absolute inset-0 rounded-[4.75%/3.5%] border border-blue-500/30" style={{ animation: 'glowPulse 3s ease-in-out infinite' }} />
+      </div>
+      <div className="mt-4 w-full text-center space-y-2">
+        <div className="h-4 bg-zinc-800 rounded animate-pulse mx-auto w-3/4" />
+        <div className="h-3 bg-zinc-800 rounded animate-pulse mx-auto w-1/2" />
+      </div>
+
+      <style jsx>{`
+        @keyframes float {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-8px); }
+        }
+        @keyframes shimmerSweep {
+          0% { transform: translateX(-100%); opacity: 0; }
+          50% { opacity: 1; }
+          100% { transform: translateX(100%); opacity: 0; }
+        }
+        @keyframes glowPulse {
+          0%, 100% { box-shadow: inset 0 0 10px rgba(59, 130, 246, 0.2); }
+          50% { box-shadow: inset 0 0 20px rgba(59, 130, 246, 0.4); }
+        }
+      `}</style>
+    </div>
+  );
+}
+
 function CardDisplay({ card, onCardClick }: { card: Card; onCardClick: (card: Card) => void }) {
   const [isFlipped, setIsFlipped] = useState(false);
 
@@ -147,31 +181,32 @@ export default function Home() {
         <div className="absolute -bottom-[10%] -right-[10%] w-[50%] h-[50%] bg-blue-950/20 rounded-full blur-[120px]" />
       </div>
 
-      <main className="relative z-10 max-w-7xl mx-auto px-6 py-16">
-        <header className="mb-20 text-center">
-          <h1 className="text-6xl font-bold tracking-tighter mb-6 bg-gradient-to-b from-white to-zinc-500 bg-clip-text text-transparent italic">
-            Gemini Planeswalker
+      <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-16">
+        <header className="mb-12 sm:mb-20 text-center">
+          <h1 className="text-3xl sm:text-4xl md:text-6xl font-bold tracking-tighter mb-3 sm:mb-6 bg-gradient-to-b from-white to-zinc-500 bg-clip-text text-transparent italic" style={{ textShadow: '0 0 30px rgba(59, 130, 246, 0.4), 0 0 60px rgba(29, 78, 216, 0.2), 0 0 90px rgba(59, 130, 246, 0.15)', animation: 'arcanaGlow 3s ease-in-out infinite' }}>
+            Arcana
           </h1>
-          <p className="text-zinc-400 text-xl max-w-2xl mx-auto font-light">
-            An elegant gateway to the Multiverse. Powered by Gemini 2.0.
+          <p className="text-md sm:text-base md:text-lg max-w-xl sm:max-w-2xl mx-auto font-light text-zinc-400">
+            Search smarter, build better using natural language for the Multiverse.
+
           </p>
         </header>
 
-        <section className="mb-24">
-          <form onSubmit={handleSearch} className="max-w-3xl mx-auto relative group">
+        <section className="mb-12 sm:mb-24">
+          <form onSubmit={handleSearch} className="max-w-3xl mx-auto relative group px-2 sm:px-0">
             <div className="absolute -inset-1 bg-gradient-to-r from-orange-500 to-blue-600 rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200" />
             <div className="relative">
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search by name (e.g. Delver of Secrets) or description..."
-                className="w-full bg-black border border-zinc-800 rounded-xl py-5 px-8 text-xl focus:outline-none focus:border-zinc-700 transition-all duration-300"
+                placeholder="Search by name or description..."
+                className="w-full bg-black border border-zinc-800 rounded-xl py-3 sm:py-5 px-4 sm:px-8 text-sm sm:text-base md:text-xl focus:outline-none focus:border-zinc-700 transition-all duration-300"
               />
               <button
                 type="submit"
                 disabled={loading}
-                className="absolute right-3 top-3 bottom-3 bg-zinc-100 hover:bg-white disabled:bg-zinc-800 text-black font-bold px-8 rounded-lg transition-all duration-200 flex items-center gap-2"
+                className="absolute right-2 sm:right-3 top-2 sm:top-3 bottom-2 sm:bottom-3 bg-zinc-100 hover:bg-white disabled:bg-zinc-800 text-black font-bold px-4 sm:px-8 rounded-lg transition-all duration-200 flex items-center gap-2 text-sm sm:text-base"
               >
                 {loading ? (
                   <div className="w-5 h-5 border-2 border-black/30 border-t-black rounded-full animate-spin" />
@@ -185,8 +220,14 @@ export default function Home() {
         </section>
 
         <section>
-          {cards.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-10">
+          {loading ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6 sm:gap-8 lg:gap-10">
+              {Array.from({ length: 10 }).map((_, i) => (
+                <CardSkeleton key={i} />
+              ))}
+            </div>
+          ) : cards.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6 sm:gap-8 lg:gap-10">
               {cards.map((card) => (
                 <CardDisplay
                   key={card.id}
@@ -195,7 +236,7 @@ export default function Home() {
                 />
               ))}
             </div>
-          ) : !loading && query && (
+          ) : query && (
             <div className="text-center py-32">
               <div className="inline-block p-12 rounded-full bg-zinc-900/50 backdrop-blur-2xl border border-zinc-800/50 mb-8">
                 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" className="text-zinc-700 mx-auto">
@@ -213,6 +254,13 @@ export default function Home() {
       {selectedCard && (
         <CardProfile card={selectedCard} onClose={() => setSelectedCard(null)} />
       )}
+
+      <style jsx global>{`
+        @keyframes arcanaGlow {
+          0%, 100% { text-shadow: 0 0 30px rgba(59, 130, 246, 0.4), 0 0 60px rgba(29, 78, 216, 0.2), 0 0 90px rgba(59, 130, 246, 0.15); }
+          50% { text-shadow: 0 0 40px rgba(59, 130, 246, 0.5), 0 0 70px rgba(29, 78, 216, 0.3), 0 0 100px rgba(59, 130, 246, 0.2); }
+        }
+      `}</style>
     </div>
   );
 }

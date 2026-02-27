@@ -4,11 +4,15 @@ import { fetchCardsFromScryfall } from '../api/scryfall.js';
 const router = Router();
 
 router.get('/', async (req, res) => {
-  let { q = '' } = req.query;
+  let { q = '', pageUrl = null } = req.query;
 
   try {
-    const cards = await fetchCardsFromScryfall(q);
-    return res.json(cards);
+    const result = await fetchCardsFromScryfall(q, pageUrl);
+    return res.json({
+      data: result.data,
+      has_more: result.has_more,
+      next_page: result.next_page
+    });
   } catch (err) {
     console.warn('Primary fetch failed:', err.message);
 
@@ -19,8 +23,12 @@ router.get('/', async (req, res) => {
       console.log('Retrying as fallback plain search:', fallbackQuery);
 
       try {
-        const fallbackCards = await fetchCardsFromScryfall(fallbackQuery);
-        return res.json(fallbackCards);
+        const result = await fetchCardsFromScryfall(fallbackQuery);
+        return res.json({
+          data: result.data,
+          has_more: result.has_more,
+          next_page: result.next_page
+        });
       } catch (fallbackErr) {
         console.error('Fallback also failed:', fallbackErr.message);
       }

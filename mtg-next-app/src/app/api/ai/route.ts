@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
 
     const vertexAI = new VertexAI({ project, location });
     const model = vertexAI.getGenerativeModel({
-        model: 'gemini-2.0-flash',
+        model: 'gemini-2.5-flash',
         systemInstruction: {
             role: 'system',
             parts: [{
