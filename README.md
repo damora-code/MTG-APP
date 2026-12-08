@@ -55,10 +55,8 @@ All app code is in `src/`.
 
 ### Known gaps
 
-- **Empty state never shows.** `handleSearch` clears `query` when it finishes, and the "Multiverse remains silent" message only renders while `query` has text. A no-results search shows Scryfall's error text in red instead.
 - **Deck / Proxy / Favorite buttons** in `CardProfile.tsx` are placeholders with no handlers.
 - **One page of results.** `fetchCardsFromScryfall` reads only Scryfall's first page (up to 175 cards).
-- **Exact-name fallback isn't deduped.** The fallback in `api/cards/route.ts` returns raw results.
 - **Font:** `globals.css` overrides the Geist font with Arial, and the page `description` in `layout.tsx` is still the Next.js default.
 - **Search fields are limited** to name, colors, type, rules text and mana value. Rarity, power/toughness, format and set can't be searched yet.
 
@@ -108,11 +106,15 @@ Turns a plain-English prompt into a Scryfall query.
 }
 ```
 
-A specific card name comes back as an exact match, e.g. `!"Delver of Secrets"`.
+A specific card name comes back as an exact match, e.g. `!"Delver of Secrets"`. Errors come back as `{ "error", "source": "ai" }`.
 
 ### `GET /api/cards?q=<scryfall query>`
 
-Searches Scryfall across all printings, newest first, and returns one card per unique card (the newest print). If an exact-name search fails, it retries as a plain search.
+Searches Scryfall across all printings, newest first, and returns one card per unique card (the newest print). If an exact-name search fails or finds nothing, it retries as a plain search on the name.
+
+- `200` with an array of cards. An empty array means the query was valid but nothing matched.
+- `400` with `{ "error", "source": "request" }` when `q` is missing.
+- `502` with `{ "error", "source": "scryfall" }` when Scryfall rejects the query or the request fails.
 
 ---
 
