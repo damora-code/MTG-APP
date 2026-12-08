@@ -41,6 +41,11 @@ export const fetchCardsFromScryfall = async (
     const res = await axios.get(url.toString());
     return res.data.data;
   } catch (err: any) {
+    // Scryfall answers a valid query that matches nothing with 404 not_found.
+    // That is an empty result, not a failure.
+    if (err.response?.status === 404 && err.response.data?.code === 'not_found') {
+      return [];
+    }
     if (err.response && err.response.data) {
       console.error('Scryfall API error:', err.response.data.details);
       throw new Error(err.response.data.details);
