@@ -59,7 +59,7 @@ All app code is in `frontend/src/`.
 - **Deck / Proxy / Favorite buttons** in `CardProfile.tsx` are placeholders with no handlers.
 - **One page of results.** `fetchCardsFromScryfall` reads only Scryfall's first page (up to 175 cards).
 - **Exact-name fallback isn't deduped.** The fallback in `api/cards/route.ts` returns raw results.
-- **Tab title** is still "Create Next App" (`layout.tsx`), and `globals.css` overrides the Geist font with Arial.
+- **Font:** `globals.css` overrides the Geist font with Arial, and the page `description` in `layout.tsx` is still the Next.js default.
 - **Search fields are limited** to name, colors, type, rules text and mana value. Rarity, power/toughness, format and set can't be searched yet.
 
 ---
