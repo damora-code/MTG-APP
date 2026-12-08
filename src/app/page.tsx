@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import Image from 'next/image';
 import CardProfile from '@/components/CardProfile';
 import type { Card } from '@/lib/types';
@@ -135,42 +135,77 @@ function CardDisplay({ card, onCardClick }: { card: Card; onCardClick: (card: Ca
   );
 }
 
+// idle: nothing searched yet (or input cleared) | empty: search worked, zero cards
+// aiError: couldn't turn the text into a query | searchError: card search failed
+type SearchStatus = 'idle' | 'loading' | 'results' | 'empty' | 'aiError' | 'searchError';
+
+// Reads a JSON body; a non-OK status or an `error` field counts as a failure
+async function readJson(res: Response) {
+  const data = await res.json().catch(() => ({ error: `Request failed (${res.status})` }));
+  if (!res.ok || data?.error) return { ok: false as const, error: String(data?.error || `Request failed (${res.status})`) };
+  return { ok: true as const, data };
+}
+
 export default function Home() {
   const [query, setQuery] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [status, setStatus] = useState<SearchStatus>('idle');
   const [cards, setCards] = useState<Card[]>([]);
-  const [error, setError] = useState('');
+  const [errorDetail, setErrorDetail] = useState('');
   const [selectedCard, setSelectedCard] = useState<Card | null>(null);
+  // Incremented per search and on clear, so a late response can't overwrite newer state
+  const searchId = useRef(0);
+  const loading = status === 'loading';
 
+  const showError = (next: 'aiError' | 'searchError', detail: string) => {
+    setCards([]);
+    setErrorDetail(detail);
+    setStatus(next);
+  };
 
+  const handleQueryChange = (value: string) => {
+    setQuery(value);
+    if (!value.trim()) {
+      searchId.current++;
+      setCards([]);
+      setErrorDetail('');
+      setStatus('idle');
+    }
+  };
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!query) return;
+    const prompt = query.trim();
+    if (!prompt) return;
 
-    setLoading(true);
-    setError('');
+    const id = ++searchId.current;
+    setStatus('loading');
+    setErrorDetail('');
 
+    let ai;
     try {
-      const aiRes = await fetch('/api/ai', {
+      ai = await readJson(await fetch('/api/ai', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt: query }),
-      });
-      const aiData = await aiRes.json();
-      if (aiData.error) throw new Error(aiData.error);
-
-      const cardsRes = await fetch(`/api/cards?q=${encodeURIComponent(aiData.query)}`);
-      const cardsData = await cardsRes.json();
-      if (cardsData.error) throw new Error(cardsData.error);
-
-      setCards(cardsData);
-    } catch (err: any) {
-      setError(err.message || 'Something went wrong');
-    } finally {
-      setLoading(false);
-      setQuery('');
+        body: JSON.stringify({ prompt }),
+      }));
+    } catch {
+      ai = { ok: false as const, error: 'Could not reach the server' };
     }
+    if (id !== searchId.current) return;
+    if (!ai.ok) return showError('aiError', ai.error);
+
+    let found;
+    try {
+      found = await readJson(await fetch(`/api/cards?q=${encodeURIComponent(ai.data.query)}`));
+    } catch {
+      found = { ok: false as const, error: 'Could not reach the server' };
+    }
+    if (id !== searchId.current) return;
+    if (!found.ok) return showError('searchError', found.error);
+
+    const list: Card[] = Array.isArray(found.data) ? found.data : [];
+    setCards(list);
+    setStatus(list.length > 0 ? 'results' : 'empty');
   };
 
   return (
@@ -195,7 +230,7 @@ export default function Home() {
               <input
                 type="text"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => handleQueryChange(e.target.value)}
                 placeholder="Search by name or description..."
                 className="w-full bg-black border border-zinc-800 rounded-xl py-3 sm:py-5 px-4 sm:px-8 text-sm sm:text-base md:text-xl focus:outline-none focus:border-zinc-700 transition-all duration-300"
               />
@@ -212,7 +247,16 @@ export default function Home() {
               </button>
             </div>
           </form>
-          {error && <p className="text-center mt-6 text-red-500 font-medium">{error}</p>}
+          {(status === 'aiError' || status === 'searchError') && (
+            <div className="text-center mt-6">
+              <p className="text-red-500 font-medium">
+                {status === 'aiError'
+                  ? "Couldn't interpret that search. Try rephrasing it."
+                  : 'The card search failed. Try again or adjust your search.'}
+              </p>
+              {errorDetail && <p className="text-zinc-500 text-sm mt-1">{errorDetail}</p>}
+            </div>
+          )}
         </section>
 
         <section>
@@ -222,7 +266,7 @@ export default function Home() {
                 <CardSkeleton key={i} />
               ))}
             </div>
-          ) : cards.length > 0 ? (
+          ) : status === 'results' ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6 sm:gap-8 lg:gap-10">
               {cards.map((card) => (
                 <CardDisplay
@@ -232,7 +276,7 @@ export default function Home() {
                 />
               ))}
             </div>
-          ) : query && (
+          ) : status === 'empty' && (
             <div className="text-center py-32">
               <div className="inline-block p-12 rounded-full bg-zinc-900/50 backdrop-blur-2xl border border-zinc-800/50 mb-8">
                 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" className="text-zinc-700 mx-auto">
