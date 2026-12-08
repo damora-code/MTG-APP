@@ -1,40 +1,31 @@
-# MTG App 🧙‍♂️
+# Arcana 🧙‍♂️
 
-A full-stack Magic: The Gathering card search application powered by **AI-assisted natural language queries**, the **Scryfall API**, and a **React** frontend.
+A Magic: The Gathering card search app. Describe a card in plain English, like *"4 mana green creature"* or *"Delver of Secrets"*, and Arcana turns it into a Scryfall search and shows the matching cards.
 
-Type something like *"4 mana blue flying creature"* or *"Teferi, Hero of Dominaria"* — the app translates your query into a Scryfall search string using GPT-4 and displays the matching cards.
-
-🌐 **Live Demo:** [damora-code.github.io/MTG-APP](https://damora-code.github.io/MTG-APP)
+Built as a single **Next.js** app: the UI and the API routes live together in `frontend/`.
 
 ---
 
 ## ✨ Features
 
-- 🔍 **Natural Language Search** — Describe cards in plain English; GPT-4 converts your query into a precise Scryfall filter
-- 🃏 **Card Grid** — Browse search results as animated card thumbnails
-- 🖼️ **Card Profile Modal** — Click any card to view its full details: mana cost, oracle text, flavor text, rarity, set, and artist
-- 🔄 **Double-Faced Cards** — Flip DFC cards (e.g. transform cards, modal double-faced cards) with a single click
-- 🔎 **Card Preview on Hover** — Hover over a card in the grid to see a large preview follow your cursor
-- 🎨 **Mana Symbol Rendering** — Mana costs are rendered as visual mana symbols
+- 🔍 **Natural language search**: OpenAI turns your query into structured search fields, which are converted into a Scryfall query
+- 🃏 **Card grid** with newest-printing art, one result per unique card
+- 🖼️ **Card profile modal**: mana cost, oracle text, flavor text, rarity, set and artist
+- 🎨 **Selectable set art**: pick any printing; defaults to the newest
+- 🔄 **Double-faced cards**: flip transform and modal DFCs
+- ✨ **Mana symbols** rendered as icons, including inside oracle text
 
 ---
 
 ## 🛠️ Tech Stack
 
-### Frontend
 | Technology | Purpose |
 |---|---|
-| [React 19](https://react.dev/) | UI framework |
-| [Axios](https://axios-http.com/) | HTTP client |
-| [GitHub Pages](https://pages.github.com/) | Static hosting |
-
-### Backend
-| Technology | Purpose |
-|---|---|
-| [Node.js + Express 5](https://expressjs.com/) | REST API server |
-| [OpenAI GPT-4](https://platform.openai.com/) | Natural language → Scryfall query translation |
-| [Scryfall API](https://scryfall.com/docs/api) | Card data source |
-| [Heroku](https://heroku.com/) | Backend hosting |
+| [Next.js 16](https://nextjs.org/) + React 19 | UI and API routes |
+| [Tailwind CSS 4](https://tailwindcss.com/) | Styling |
+| [OpenAI](https://platform.openai.com/) | Natural language → structured search (JSON schema output) |
+| [Scryfall API](https://scryfall.com/docs/api) | Card data |
+| [Cloudflare](https://developers.cloudflare.com/) | Hosting (planned) |
 
 ---
 
@@ -42,137 +33,95 @@ Type something like *"4 mana blue flying creature"* or *"Teferi, Hero of Dominar
 
 ```
 MTG-APP/
-├── backend/
-│   ├── api/
-│   │   └── scryfall.js        # Scryfall API client
-│   ├── routes/
-│   │   ├── ai.js              # POST /api/ai  — GPT-4 query translation
-│   │   └── cards.js           # GET  /api/cards — card search
-│   └── index.js               # Express server entry point
-│
-└── frontend/mtg-app/
-    └── src/
-        ├── api/
-        │   ├── ai.js          # Frontend AI API calls
-        │   └── cards.js       # Frontend cards API calls
-        ├── components/
-        │   ├── card/          # Card thumbnail component
-        │   ├── cardlist/      # Grid of card results
-        │   ├── cardpreview/   # Hover preview tooltip
-        │   ├── cardprofile/   # Full card detail modal
-        │   └── searchbar/     # Search input + submit
-        ├── pages/
-        │   └── Home.jsx       # Main page
-        └── utils/
-            ├── cardData.js    # Card data helpers
-            ├── manaConverter.js  # Mana symbol renderer
-            └── stringUtils.js # String helpers
+├── frontend/                  # The Next.js app
+│   └── src/
+│       ├── app/
+│       │   ├── api/ai/        # POST /api/ai    natural language → Scryfall query
+│       │   ├── api/cards/     # GET  /api/cards Scryfall search, deduped to newest print
+│       │   └── page.tsx       # Home page and card grid
+│       ├── components/
+│       │   └── CardProfile.tsx
+│       └── lib/               # Scryfall client, card helpers, mana symbols, types
+│                              # (gemini-test.js is a standalone Gemini experiment, not used by the app)
+└── text-files/                # MTG rules and slang references (future RAG work)
 ```
 
 ---
 
 ## 🚀 Getting Started
 
-### Prerequisites
-
-- **Node.js** ≥ 18
-- An **OpenAI API key** (GPT-4 access required)
-
-### 1. Clone the repository
+**Prerequisites:** Node.js 20+ and an OpenAI API key.
 
 ```bash
 git clone https://github.com/damora-code/MTG-APP.git
-cd MTG-APP
-```
-
-### 2. Set up the backend
-
-```bash
-cd backend
+cd MTG-APP/frontend
 npm install
 ```
 
-Create a `.env` file in the `backend/` directory:
+Create `frontend/.env` (gitignored):
 
 ```env
 OPENAI_API_KEY=your_openai_api_key_here
-LOCAL_ORIGIN=http://localhost:3000
-PROD_ORIGIN=https://damora-code.github.io
-PORT=5000
+# Optional, defaults to gpt-6.2-sol
+# OPENAI_MODEL=gpt-6.2-sol
 ```
 
-Start the backend server:
+Run it:
 
 ```bash
-npm start
-# Server running on http://localhost:5000
-```
-
-### 3. Set up the frontend
-
-```bash
-cd frontend/mtg-app
-npm install
-npm start
-# App running on http://localhost:3000
+npm run dev     # http://localhost:3000
+npm run build   # production build
 ```
 
 ---
 
-## 🔌 API Endpoints
-
-### `GET /api/cards?q=<query>`
-
-Searches Scryfall for cards matching the given query string (Scryfall syntax).
-
-**Example:**
-```
-GET /api/cards?q=type:creature+cmc=4+o:flying
-```
+## 🔌 API Routes
 
 ### `POST /api/ai`
 
-Translates a natural language prompt into a Scryfall-compatible query using GPT-4.
+Turns a plain-English prompt into a Scryfall query.
 
-**Request body:**
 ```json
-{ "prompt": "4 mana blue flying creature" }
+// request
+{ "prompt": "4 mana green creature" }
+
+// response
+{
+  "query": "c:g t:creature cmc=4",
+  "structured": { "name": null, "colors": ["g"], "type": "creature", "oracleText": null, "cmc": 4 }
+}
 ```
 
-**Response:**
-```json
-{ "query": "type:creature cmc=4 c:u o:flying" }
-```
+A specific card name comes back as an exact match, e.g. `!"Delver of Secrets"`.
+
+### `GET /api/cards?q=<scryfall query>`
+
+Searches Scryfall across all printings, newest first, and returns one card per unique card (the newest print). If an exact-name search fails, it retries as a plain search.
 
 ---
 
 ## 🃏 How It Works
 
 ```
-User types query
+User types a query
        │
        ▼
-  POST /api/ai  ──► GPT-4 interprets prompt
-       │              and returns Scryfall query
-       ▼
-  GET /api/cards?q=<scryfall_query>
+  POST /api/ai ──► OpenAI returns structured fields ──► built into a Scryfall query
        │
        ▼
-  Scryfall API returns matching cards
+  GET /api/cards?q=<query> ──► Scryfall
        │
        ▼
-  React renders card grid
-       │
-       ▼
-  Click card → Full card profile modal
+  Card grid ──► click a card ──► Card profile (pick printing, flip DFCs)
 ```
 
 ---
 
 ## 🚢 Deployment
 
-- **Frontend** is deployed to GitHub Pages via `npm run deploy` (uses `gh-pages`).
-- **Backend** is deployed to Heroku. The root `package.json` includes a `heroku-postbuild` script that installs backend dependencies automatically.
+Moving to **Cloudflare** (Next.js via the OpenNext adapter). Set `OPENAI_API_KEY` as a secret there.
+
+The old GitHub Pages frontend and Heroku Express backend have been retired from this repo; see git history before the consolidation if you need them.
 
 ---
 
