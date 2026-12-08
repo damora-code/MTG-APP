@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { VertexAI, SchemaType } from '@google-cloud/vertexai';
+import OpenAI from 'openai';
 
 // Helper to build Scryfall query from structured data
 function buildScryfallQuery(data: any) {
@@ -18,10 +18,33 @@ function buildScryfallQuery(data: any) {
     const textVal = data.oracleText || data.text || data.oracle_text;
     if (textVal) parts.push(`o:"${textVal}"`);
 
-    if (data.cmc !== undefined) parts.push(`cmc=${data.cmc}`);
+    // != null so OpenAI's null (strict schema) is skipped, but cmc 0 is kept
+    if (data.cmc != null) parts.push(`cmc=${data.cmc}`);
 
     return parts.join(' ');
 }
+
+const SYSTEM_PROMPT = `You are a Magic: The Gathering search assistant. 
+Convert user queries into structured search parameters.
+
+- If the user is clearly asking for a **specific card** (e.g., "Delver of Secrets", "Questing Beast", "Black Lotus"), ONLY populate the 'name' field with the full card name and set every other field to null.
+- If the user asks for something more descriptive (e.g., "4 mana green creature"), populate the other fields (colors, type, oracleText, cmc) and set 'name' to null. Use null for any field the user did not mention.
+- Colors are single letters: w, u, b, r, g.
+- For flip cards or double-faced cards, just provide the primary name.`;
+
+// Strict structured output: every key is required, unused ones come back as null
+const RESPONSE_SCHEMA = {
+    type: 'object',
+    properties: {
+        name: { type: ['string', 'null'] },
+        colors: { type: ['array', 'null'], items: { type: 'string' } },
+        type: { type: ['string', 'null'] },
+        oracleText: { type: ['string', 'null'] },
+        cmc: { type: ['number', 'null'] },
+    },
+    required: ['name', 'colors', 'type', 'oracleText', 'cmc'],
+    additionalProperties: false,
+};
 
 export async function POST(req: NextRequest) {
     const { prompt } = await req.json();
@@ -30,44 +53,30 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'Prompt is required' }, { status: 400 });
     }
 
-    const project = process.env.GOOGLE_CLOUD_PROJECT || 'mtg-app-488016';
-    const location = process.env.GOOGLE_CLOUD_LOCATION || 'us-central1';
+    if (!process.env.OPENAI_API_KEY) {
+        console.error('OPENAI_API_KEY is not set');
+        return NextResponse.json({ error: 'AI search is not configured' }, { status: 500 });
+    }
 
-    const vertexAI = new VertexAI({ project, location });
-    const model = vertexAI.getGenerativeModel({
-        model: 'gemini-2.0-flash',
-        systemInstruction: {
-            role: 'system',
-            parts: [{
-                text: `You are a Magic: The Gathering search assistant. 
-Convert user queries into structured search parameters.
-
-- If the user is clearly asking for a **specific card** (e.g., "Delver of Secrets", "Questing Beast", "Black Lotus"), ONLY populate the 'name' field with the full card name.
-- If the user asks for something more descriptive (e.g., "4 mana green creature"), populate the other fields (colors, type, oracleText, cmc) and leave 'name' empty.
-- For flip cards or double-faced cards, just provide the primary name.
-- Return a JSON object.` }]
-        },
-        generationConfig: {
-            responseMimeType: 'application/json',
-            responseSchema: {
-                type: SchemaType.OBJECT,
-                properties: {
-                    name: { type: SchemaType.STRING },
-                    colors: { type: SchemaType.ARRAY, items: { type: SchemaType.STRING } },
-                    type: { type: SchemaType.STRING },
-                    oracleText: { type: SchemaType.STRING },
-                    cmc: { type: SchemaType.NUMBER }
-                }
-            }
-        }
-    });
+    const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
     try {
-        const result = await model.generateContent(prompt);
-        const text = result.response.candidates?.[0]?.content?.parts?.[0]?.text;
+        const completion = await openai.chat.completions.create({
+            model: process.env.OPENAI_MODEL || 'gpt-6.2-sol',
+            messages: [
+                { role: 'system', content: SYSTEM_PROMPT },
+                { role: 'user', content: prompt },
+            ],
+            response_format: {
+                type: 'json_schema',
+                json_schema: { name: 'scryfall_search', strict: true, schema: RESPONSE_SCHEMA },
+            },
+        });
+
+        const text = completion.choices[0]?.message?.content;
 
         if (!text) {
-            return NextResponse.json({ error: 'Received empty response from Gemini' }, { status: 500 });
+            return NextResponse.json({ error: 'Received empty response from OpenAI' }, { status: 500 });
         }
 
         const jsonResponse = JSON.parse(text);
@@ -75,7 +84,7 @@ Convert user queries into structured search parameters.
 
         return NextResponse.json({ query: scryfallQuery, structured: jsonResponse });
     } catch (err: any) {
-        console.error('Gemini error:', err.message);
+        console.error('OpenAI error:', err.message);
         return NextResponse.json({ error: 'Failed to process query' }, { status: 500 });
     }
 }

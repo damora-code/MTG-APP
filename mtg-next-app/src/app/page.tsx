@@ -151,9 +151,6 @@ export default function Home() {
           <h1 className="text-6xl font-bold tracking-tighter mb-6 bg-gradient-to-b from-white to-zinc-500 bg-clip-text text-transparent italic">
             Gemini Planeswalker
           </h1>
-          <p className="text-zinc-400 text-xl max-w-2xl mx-auto font-light">
-            An elegant gateway to the Multiverse. Powered by Gemini 2.0.
-          </p>
         </header>
 
         <section className="mb-24">
