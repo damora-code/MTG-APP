@@ -29,22 +29,38 @@ Built as a single **Next.js** app: the UI and the API routes live together in `f
 
 ---
 
-## 🗂️ Project Structure
+## 🗂️ Where to Look
 
-```
-MTG-APP/
-├── frontend/                  # The Next.js app
-│   └── src/
-│       ├── app/
-│       │   ├── api/ai/        # POST /api/ai    natural language → Scryfall query
-│       │   ├── api/cards/     # GET  /api/cards Scryfall search, deduped to newest print
-│       │   └── page.tsx       # Home page and card grid
-│       ├── components/
-│       │   └── CardProfile.tsx
-│       └── lib/               # Scryfall client, card helpers, mana symbols, types
-│                              # (gemini-test.js is a standalone Gemini experiment, not used by the app)
-└── text-files/                # MTG rules and slang references (future RAG work)
-```
+All app code is in `frontend/src/`.
+
+| I want to change... | File | Look for |
+|---|---|---|
+| How a search runs (AI call, then card fetch) | `app/page.tsx` | `handleSearch` |
+| The results grid, card tiles, DFC flip on tiles | `app/page.tsx` | `CardDisplay` |
+| Loading placeholders | `app/page.tsx` | `CardSkeleton` |
+| Title, search bar, empty state, page layout | `app/page.tsx` | `Home` (JSX) |
+| AI prompt, model, output fields | `app/api/ai/route.ts` | `SYSTEM_PROMPT`, `RESPONSE_SCHEMA`, `OPENAI_MODEL` |
+| How AI fields become a Scryfall query | `app/api/ai/route.ts` | `buildScryfallQuery` |
+| Search results: newest print, one per card, exact-name fallback | `app/api/cards/route.ts` | `GET` |
+| The raw Scryfall search call | `lib/scryfall.ts` | `fetchCardsFromScryfall` |
+| Card detail modal: printings picker, flavor/artist per print, flip, close | `components/CardProfile.tsx` | `CardProfile` |
+| Mana symbols in costs and rules text | `lib/manaConverter.tsx` | `useManaSymbols`, `useOracleText` |
+| Pulling fields off single vs double-faced cards | `lib/cardData.ts` | `extractCardData` |
+| Card data shape | `lib/types.ts` | `Card`, `CardFace` |
+| Browser tab title, fonts | `app/layout.tsx` | `metadata` |
+
+**Not part of the running app:**
+- `lib/gemini-test.js`: standalone Gemini (Vertex AI) experiment, run with `node src/lib/gemini-test.js`. Kept for reference.
+- `text-files/`: MTG Comprehensive Rules (Feb 27, 2026) and a slang glossary, staged for future RAG work. Nothing reads them yet.
+
+### Known gaps
+
+- **Empty state never shows.** `handleSearch` clears `query` when it finishes, and the "Multiverse remains silent" message only renders while `query` has text. A no-results search shows Scryfall's error text in red instead.
+- **Deck / Proxy / Favorite buttons** in `CardProfile.tsx` are placeholders with no handlers.
+- **One page of results.** `fetchCardsFromScryfall` reads only Scryfall's first page (up to 175 cards).
+- **Exact-name fallback isn't deduped.** The fallback in `api/cards/route.ts` returns raw results.
+- **Tab title** is still "Create Next App" (`layout.tsx`), and `globals.css` overrides the Geist font with Arial.
+- **Search fields are limited** to name, colors, type, rules text and mana value. Rarity, power/toughness, format and set can't be searched yet.
 
 ---
 
