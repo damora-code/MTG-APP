@@ -18,7 +18,7 @@ router.post('/', async (req, res) => {
 
   try {
     const chatResponse = await openai.chat.completions.create({
-      model: 'gpt-4',
+      model: 'gpt-6.2-sol',
       messages: [
         {
           role: 'system',
@@ -34,8 +34,7 @@ Convert user queries into Scryfall-compatible search strings.
           role: 'user',
           content: prompt
         }
-      ],
-      temperature: 0.2
+      ]
     });
 
     const scryfallQuery = chatResponse.choices[0].message.content.trim();
