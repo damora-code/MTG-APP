@@ -50,12 +50,12 @@ export async function POST(req: NextRequest) {
     const { prompt } = await req.json();
 
     if (!prompt) {
-        return NextResponse.json({ error: 'Prompt is required' }, { status: 400 });
+        return NextResponse.json({ error: 'Prompt is required', source: 'ai' }, { status: 400 });
     }
 
     if (!process.env.OPENAI_API_KEY) {
         console.error('OPENAI_API_KEY is not set');
-        return NextResponse.json({ error: 'AI search is not configured' }, { status: 500 });
+        return NextResponse.json({ error: 'AI search is not configured', source: 'ai' }, { status: 500 });
     }
 
     const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
@@ -76,7 +76,7 @@ export async function POST(req: NextRequest) {
         const text = completion.choices[0]?.message?.content;
 
         if (!text) {
-            return NextResponse.json({ error: 'Received empty response from OpenAI' }, { status: 500 });
+            return NextResponse.json({ error: 'Received empty response from OpenAI', source: 'ai' }, { status: 500 });
         }
 
         const jsonResponse = JSON.parse(text);
@@ -85,6 +85,6 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ query: scryfallQuery, structured: jsonResponse });
     } catch (err: any) {
         console.error('OpenAI error:', err.message);
-        return NextResponse.json({ error: 'Failed to process query' }, { status: 500 });
+        return NextResponse.json({ error: 'Failed to process query', source: 'ai' }, { status: 500 });
     }
 }
