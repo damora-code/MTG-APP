@@ -2,7 +2,7 @@
 
 A Magic: The Gathering card search app. Describe a card in plain English, like *"4 mana green creature"* or *"Delver of Secrets"*, and Arcana turns it into a Scryfall search and shows the matching cards.
 
-Built as a single **Next.js** app: the UI and the API routes live together in `frontend/`.
+Built as a single **Next.js** app: the UI and the API routes live together in one project at the repo root.
 
 ---
 
@@ -31,7 +31,7 @@ Built as a single **Next.js** app: the UI and the API routes live together in `f
 
 ## 🗂️ Where to Look
 
-All app code is in `frontend/src/`.
+All app code is in `src/`.
 
 | I want to change... | File | Look for |
 |---|---|---|
@@ -70,11 +70,11 @@ All app code is in `frontend/src/`.
 
 ```bash
 git clone https://github.com/damora-code/MTG-APP.git
-cd MTG-APP/frontend
+cd MTG-APP
 npm install
 ```
 
-Create `frontend/.env` (gitignored):
+Create `.env` in the repo root (gitignored):
 
 ```env
 OPENAI_API_KEY=your_openai_api_key_here
