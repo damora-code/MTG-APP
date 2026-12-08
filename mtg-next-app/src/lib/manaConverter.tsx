@@ -5,6 +5,7 @@ import { useState, useEffect, useRef, JSX } from 'react';
 
 let cachedSymbols: any[] | null = null;
 
+// Fetch and cache mana symbols from Scryfall API, then convert mana cost string to JSX elements
 export async function convertMana(manaCostString: string | undefined): Promise<JSX.Element[]> {
     if (!manaCostString) return [];
 
@@ -32,6 +33,55 @@ export async function convertMana(manaCostString: string | undefined): Promise<J
     });
 }
 
+// Same as convertMana but for oracle text, which can contain both symbols and regular text. We split the string and convert symbols while keeping the text intact.
+export async function convertOracleText(oracleText: string | undefined): Promise<(string | JSX.Element)[]> {
+    if (!oracleText) return [];
+
+    if (!cachedSymbols) {
+        const response = await fetch('https://api.scryfall.com/symbology');
+        const data = await response.json();
+        cachedSymbols = data.data;
+    }
+
+    const parts: (string | JSX.Element)[] = [];
+    const regex = /{[^}]+}/g;
+    let lastIndex = 0;
+    let match;
+
+    while ((match = regex.exec(oracleText)) !== null) {
+        // Add text before the symbol
+        if (match.index > lastIndex) {
+            parts.push(oracleText.substring(lastIndex, match.index));
+        }
+
+        // Add the symbol
+        const symbol = match[0];
+        const symbolMatch = cachedSymbols!.find((s: any) => s.symbol === symbol);
+        if (symbolMatch) {
+            parts.push(
+                <img
+                    key={`symbol-${lastIndex}`}
+                    src={symbolMatch.svg_uri}
+                    alt={symbolMatch.english}
+                    className="inline-block h-4 w-4 mx-0.5"
+                    title={symbolMatch.english}
+                />
+            );
+        } else {
+            parts.push(symbol);
+        }
+
+        lastIndex = regex.lastIndex;
+    }
+
+    // Add remaining text
+    if (lastIndex < oracleText.length) {
+        parts.push(oracleText.substring(lastIndex));
+    }
+
+    return parts;
+}
+
 export function useManaSymbols(manaCost: string | undefined) {
     const [symbols, setSymbols] = useState<JSX.Element[]>([]);
 
@@ -40,4 +90,14 @@ export function useManaSymbols(manaCost: string | undefined) {
     }, [manaCost]);
 
     return symbols;
+}
+
+export function useOracleText(oracleText: string | undefined) {
+    const [text, setText] = useState<(string | JSX.Element)[]>([]);
+
+    useEffect(() => {
+        convertOracleText(oracleText).then(setText);
+    }, [oracleText]);
+
+    return text;
 }

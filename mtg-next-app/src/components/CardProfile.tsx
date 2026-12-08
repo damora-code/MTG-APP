@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { extractCardData, capitalizeFirstLetter } from '@/lib/cardData';
-import { useManaSymbols } from '@/lib/manaConverter';
+import { useManaSymbols, useOracleText } from '@/lib/manaConverter';
 import type { Card } from '@/lib/types';
 
 interface Printing {
@@ -41,6 +41,7 @@ export default function CardProfile({ card, onClose }: CardProfileProps) {
     const manaCost = currentFace.mana_cost;
     const typeLine = currentFace.type_line;
     const oracleText = currentFace.oracle_text;
+
     // Flavor text and artist come from the selected printing (each print has unique flavor)
     const flavorText = selectedPrinting
         ? (selectedPrinting.flavor_text || selectedPrinting.card_faces?.[0]?.flavor_text)
@@ -52,6 +53,7 @@ export default function CardProfile({ card, onClose }: CardProfileProps) {
     const displayRarity = selectedPrinting?.rarity || rarity;
 
     const manaSymbols = useManaSymbols(manaCost);
+    const oracleTextElements = useOracleText(oracleText);
 
     // Resolve image to display (from selected printing or card default)
     const displayFrontImage = selectedPrinting
@@ -235,7 +237,7 @@ export default function CardProfile({ card, onClose }: CardProfileProps) {
 
                         {/* Oracle text */}
                         <p className="text-zinc-200 whitespace-pre-line leading-relaxed mb-4 text-sm">
-                            {oracleText}
+                            {oracleTextElements}
                         </p>
 
                         {/* Flavor text — per printing */}
