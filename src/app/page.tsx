@@ -219,7 +219,7 @@ export default function Home() {
       <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-16">
         <header className="mb-12 sm:mb-20 text-center">
           <h1 className="text-3xl sm:text-4xl md:text-6xl font-bold tracking-tighter mb-3 sm:mb-6 bg-gradient-to-b from-white to-zinc-500 bg-clip-text text-transparent italic" style={{ textShadow: '0 0 30px rgba(59, 130, 246, 0.4), 0 0 60px rgba(29, 78, 216, 0.2), 0 0 90px rgba(59, 130, 246, 0.15)', animation: 'arcanaGlow 3s ease-in-out infinite' }}>
-            Arcana
+            deepScry
           </h1>
         </header>
 
@@ -231,7 +231,7 @@ export default function Home() {
                 type="text"
                 value={query}
                 onChange={(e) => handleQueryChange(e.target.value)}
-                placeholder="Search by name or description..."
+                placeholder="What do you seek?"
                 className="w-full bg-black border border-zinc-800 rounded-xl py-3 sm:py-5 px-4 sm:px-8 text-sm sm:text-base md:text-xl focus:outline-none focus:border-zinc-700 transition-all duration-300"
               />
               <button
@@ -242,7 +242,7 @@ export default function Home() {
                 {loading ? (
                   <div className="w-5 h-5 border-2 border-black/30 border-t-black rounded-full animate-spin" />
                 ) : (
-                  'Invoke'
+                  'Scry'
                 )}
               </button>
             </div>
