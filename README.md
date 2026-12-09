@@ -25,7 +25,7 @@ Built as a single **Next.js** app: the UI and the API routes live together in on
 | [Tailwind CSS 4](https://tailwindcss.com/) | Styling |
 | [OpenAI](https://platform.openai.com/) | Natural language → structured search (JSON schema output) |
 | [Scryfall API](https://scryfall.com/docs/api) | Card data |
-| [Cloudflare](https://developers.cloudflare.com/) | Hosting (planned) |
+| [Cloudflare Workers](https://developers.cloudflare.com/workers/) + [OpenNext](https://opennext.js.org/cloudflare) | Hosting |
 
 ---
 
@@ -42,7 +42,7 @@ All app code is in `src/`.
 | AI prompt, model, output fields | `app/api/ai/route.ts` | `SYSTEM_PROMPT`, `RESPONSE_SCHEMA`, `OPENAI_MODEL` |
 | How AI fields become a Scryfall query | `app/api/ai/route.ts` | `buildScryfallQuery` |
 | Search results: newest print, one per card, exact-name fallback | `app/api/cards/route.ts` | `GET` |
-| The raw Scryfall search call | `lib/scryfall.ts` | `fetchCardsFromScryfall` |
+| The raw Scryfall search call (uses `fetch`) | `lib/scryfall.ts` | `fetchCardsFromScryfall` |
 | Card detail modal: printings picker, flavor/artist per print, flip, close | `components/CardProfile.tsx` | `CardProfile` |
 | Mana symbols in costs and rules text | `lib/manaConverter.tsx` | `useManaSymbols`, `useOracleText` |
 | Pulling fields off single vs double-faced cards | `lib/cardData.ts` | `extractCardData` |
@@ -72,19 +72,20 @@ cd MTG-APP
 npm install
 ```
 
-Create `.env` in the repo root (gitignored):
+Create `.dev.vars` in the repo root (gitignored):
 
 ```env
 OPENAI_API_KEY=your_openai_api_key_here
-# Optional, defaults to gpt-6.2-sol
-# OPENAI_MODEL=gpt-6.2-sol
 ```
+
+Don't use `.env` for secrets: the Cloudflare build copies `.env` files into the deployed code. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#how-secrets-work). The model defaults to `gpt-6.2-sol` (`OPENAI_MODEL` overrides it).
 
 Run it:
 
 ```bash
-npm run dev     # http://localhost:3000
-npm run build   # production build
+npm run dev       # http://localhost:3000
+npm run preview   # run as a Cloudflare Worker locally (http://localhost:8787)
+npm run deploy    # build and deploy to Cloudflare
 ```
 
 ---
@@ -137,7 +138,9 @@ User types a query
 
 ## 🚢 Deployment
 
-Moving to **Cloudflare** (Next.js via the OpenNext adapter). Set `OPENAI_API_KEY` as a secret there.
+Live at **https://arcana.damora.workers.dev**, hosted as a Cloudflare Worker via the OpenNext adapter. `OPENAI_API_KEY` is a Cloudflare secret.
+
+Setup, secrets, manual and automatic (GitHub) deploys, rollbacks, and the problems hit along the way: **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**.
 
 The old GitHub Pages frontend and Heroku Express backend have been retired from this repo; see git history before the consolidation if you need them.
 
