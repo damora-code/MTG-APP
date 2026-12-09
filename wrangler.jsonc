@@ -1,0 +1,29 @@
+// Cloudflare Worker config for the OpenNext build.
+// Docs: https://opennext.js.org/cloudflare/get-started
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Worker name, also the URL: arcana.<subdomain>.workers.dev (placeholder app name)
+  "name": "arcana",
+  // Built by `opennextjs-cloudflare build`; don't change
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  // nodejs_compat is required by OpenNext
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // Static files (JS, CSS, public/) served by Cloudflare; don't change
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  // Lets the Worker call itself (used by OpenNext); must match "name"
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "arcana"
+    }
+  ],
+  // Worker logs in the Cloudflare dashboard
+  "observability": {
+    "enabled": true
+  }
+  // OPENAI_API_KEY is a secret: `npx wrangler secret put OPENAI_API_KEY`, never in this file
+}

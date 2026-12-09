@@ -58,7 +58,11 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'AI search is not configured', source: 'ai' }, { status: 500 });
     }
 
-    const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+    // Use the runtime's fetch: the SDK's default Node HTTP client fails on Cloudflare Workers
+    const openai = new OpenAI({
+        apiKey: process.env.OPENAI_API_KEY,
+        fetch: (input, init) => globalThis.fetch(input, init),
+    });
 
     try {
         const completion = await openai.chat.completions.create({

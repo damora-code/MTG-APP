@@ -1,5 +1,3 @@
-import axios from 'axios';
-
 export interface ScryfallCard {
   id: string;
   name: string;
@@ -27,30 +25,39 @@ interface ScryfallParams {
  * @param query   The search expression (only this part is URL-encoded as q=)
  * @param params  Optional extra URL parameters (unique, order, direction) sent as separate query params
  */
+// Scryfall asks API clients to send a User-Agent and Accept header
+const SCRYFALL_HEADERS = {
+  'User-Agent': 'Arcana/0.1 (MTG card search)',
+  Accept: 'application/json',
+};
+
 export const fetchCardsFromScryfall = async (
   query: string,
   params: ScryfallParams = {}
 ): Promise<ScryfallCard[]> => {
-  try {
-    const url = new URL('https://api.scryfall.com/cards/search');
-    url.searchParams.set('q', query);
-    if (params.unique) url.searchParams.set('unique', params.unique);
-    if (params.order) url.searchParams.set('order', params.order);
-    if (params.direction) url.searchParams.set('direction', params.direction);
+  const url = new URL('https://api.scryfall.com/cards/search');
+  url.searchParams.set('q', query);
+  if (params.unique) url.searchParams.set('unique', params.unique);
+  if (params.order) url.searchParams.set('order', params.order);
+  if (params.direction) url.searchParams.set('direction', params.direction);
 
-    const res = await axios.get(url.toString());
-    return res.data.data;
-  } catch (err: any) {
-    // Scryfall answers a valid query that matches nothing with 404 not_found.
-    // That is an empty result, not a failure.
-    if (err.response?.status === 404 && err.response.data?.code === 'not_found') {
-      return [];
-    }
-    if (err.response && err.response.data) {
-      console.error('Scryfall API error:', err.response.data.details);
-      throw new Error(err.response.data.details);
-    }
-    console.error('Unknown error fetching cards:', err.message);
+  let res: Response;
+  try {
+    res = await fetch(url, { headers: SCRYFALL_HEADERS });
+  } catch (err) {
+    console.error('Network error fetching cards:', err instanceof Error ? err.message : err);
     throw new Error('Failed to fetch cards from Scryfall');
   }
+
+  const body = await res.json().catch(() => null);
+
+  if (res.ok) return body?.data ?? [];
+
+  // Scryfall answers a valid query that matches nothing with 404 not_found.
+  // That is an empty result, not a failure.
+  if (res.status === 404 && body?.code === 'not_found') return [];
+
+  const details = body?.details || `Scryfall returned HTTP ${res.status}`;
+  console.error('Scryfall API error:', details);
+  throw new Error(details);
 };
