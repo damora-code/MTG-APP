@@ -1,5 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import OpenAI from 'openai';
+import { getCloudflareContext } from '@opennextjs/cloudflare';
+
+// Secrets come from Cloudflare: `wrangler secret put` in production, .dev.vars locally
+// (next dev and preview). process.env is a fallback for other hosts.
+async function getOpenAIKey() {
+    const { env } = await getCloudflareContext({ async: true });
+    return (env as { OPENAI_API_KEY?: string }).OPENAI_API_KEY || process.env.OPENAI_API_KEY;
+}
 
 // Helper to build Scryfall query from structured data
 function buildScryfallQuery(data: any) {
@@ -53,12 +61,17 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'Prompt is required', source: 'ai' }, { status: 400 });
     }
 
-    if (!process.env.OPENAI_API_KEY) {
+    const apiKey = await getOpenAIKey();
+    if (!apiKey) {
         console.error('OPENAI_API_KEY is not set');
         return NextResponse.json({ error: 'AI search is not configured', source: 'ai' }, { status: 500 });
     }
 
-    const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+    // Use the runtime's fetch: the SDK's default Node HTTP client fails on Cloudflare Workers
+    const openai = new OpenAI({
+        apiKey,
+        fetch: (input, init) => globalThis.fetch(input, init),
+    });
 
     try {
         const completion = await openai.chat.completions.create({
