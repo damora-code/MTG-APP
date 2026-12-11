@@ -23,8 +23,12 @@ export async function POST(req: NextRequest) {
     }
 
     try {
-        const { query, structured } = await translate(prompt, { apiKey, model: process.env.OPENAI_MODEL });
-        return NextResponse.json({ query, structured });
+        // query is '' when no card can match; noMatchReason then says why
+        const { query, interpretation, assumptions, noMatchReason } = await translate(prompt, {
+            apiKey,
+            model: process.env.OPENAI_MODEL,
+        });
+        return NextResponse.json({ query, interpretation, assumptions, noMatchReason });
     } catch (err) {
         if (err instanceof EmptyResponseError) {
             return NextResponse.json({ error: err.message, source: 'ai' }, { status: 500 });

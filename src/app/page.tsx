@@ -151,6 +151,8 @@ export default function Home() {
   const [status, setStatus] = useState<SearchStatus>('idle');
   const [cards, setCards] = useState<Card[]>([]);
   const [errorDetail, setErrorDetail] = useState('');
+  // Why the AI says nothing can match (e.g. a color that doesn't exist)
+  const [emptyReason, setEmptyReason] = useState('');
   const [selectedCard, setSelectedCard] = useState<Card | null>(null);
   // Incremented per search and on clear, so a late response can't overwrite newer state
   const searchId = useRef(0);
@@ -168,6 +170,7 @@ export default function Home() {
       searchId.current++;
       setCards([]);
       setErrorDetail('');
+      setEmptyReason('');
       setStatus('idle');
     }
   };
@@ -180,6 +183,7 @@ export default function Home() {
     const id = ++searchId.current;
     setStatus('loading');
     setErrorDetail('');
+    setEmptyReason('');
 
     let ai;
     try {
@@ -193,6 +197,14 @@ export default function Home() {
     }
     if (id !== searchId.current) return;
     if (!ai.ok) return showError('aiError', ai.error);
+
+    // The AI found nothing to search for: an empty result with its explanation
+    if (!ai.data.query) {
+      setCards([]);
+      setEmptyReason(String(ai.data.noMatchReason || ''));
+      setStatus('empty');
+      return;
+    }
 
     let found;
     try {
@@ -284,6 +296,7 @@ export default function Home() {
                 </svg>
               </div>
               <p className="text-zinc-500 text-2xl font-light italic">The Multiverse remains silent. Try another incantation.</p>
+              {emptyReason && <p className="text-zinc-400 text-base mt-4">{emptyReason}</p>}
             </div>
           )}
         </section>
