@@ -44,3 +44,7 @@ next-env.d.ts
 /.open-next/
 /.wrangler/
 .dev.vars*
+
+# eval: Scryfall response cache and per-run results (baseline.json is committed)
+/eval/.cache/
+/eval/results/

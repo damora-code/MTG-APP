@@ -1,0 +1,1554 @@
+{
+  "summary": {
+    "model": "gpt-6.2-sol",
+    "date": "2026-12-11T01:12:01.467Z",
+    "cases": 32,
+    "passed": 10,
+    "passRate": 0.3125,
+    "meanScore": 0.7430986852512779,
+    "byCategory": {
+      "core": {
+        "passed": 2,
+        "total": 8,
+        "score": 0.6856068221338586
+      },
+      "strategy": {
+        "passed": 3,
+        "total": 10,
+        "score": 0.7772285714285715
+      },
+      "names": {
+        "passed": 3,
+        "total": 3,
+        "score": 1
+      },
+      "dfc": {
+        "passed": 1,
+        "total": 3,
+        "score": 0.8654767783656673
+      },
+      "format": {
+        "passed": 0,
+        "total": 3,
+        "score": 0.4995555555555556
+      },
+      "vague": {
+        "passed": 1,
+        "total": 4,
+        "score": 0.7317301587301587
+      },
+      "empty": {
+        "passed": 0,
+        "total": 1,
+        "score": 0.5
+      }
+    },
+    "latencyMs": {
+      "p50": 1746,
+      "p95": 4233
+    },
+    "tokens": {
+      "input": 7821,
+      "output": 2335
+    }
+  },
+  "results": [
+    {
+      "id": "gruul-ramp",
+      "category": "core",
+      "prompt": "Gruul ramp cards",
+      "query": "c:rg o:\"(o:\"add {\" OR o:\"search your library for a basic land\" OR o:\"search your library for a forest\" OR o:\"additional land\" OR o:\"create a treasure token\")\"",
+      "effectiveQuery": "(c:rg o:\"(o:\"add {\" OR o:\"search your library for a basic land\" OR o:\"search your library for a forest\" OR o:\"additional land\" OR o:\"create a treasure token\")\")",
+      "structured": {
+        "name": null,
+        "colors": [
+          "r",
+          "g"
+        ],
+        "type": null,
+        "oracleText": "(o:\"add {\" OR o:\"search your library for a basic land\" OR o:\"search your library for a forest\" OR o:\"additional land\" OR o:\"create a treasure token\")",
+        "cmc": null
+      },
+      "latencyMs": 2682,
+      "usage": {
+        "inputTokens": 244,
+        "outputTokens": 75
+      },
+      "totalCards": null,
+      "checks": {
+        "valid": {
+          "pass": false,
+          "score": 0,
+          "detail": "Scryfall rejected the query: Your search contains unclosed parentheses."
+        }
+      },
+      "pass": false,
+      "score": 0
+    },
+    {
+      "id": "gruul-ramp-commander",
+      "category": "core",
+      "prompt": "Gruul ramp for my commander deck",
+      "query": "c:rg o:\"add\"",
+      "structured": {
+        "name": null,
+        "colors": [
+          "r",
+          "g"
+        ],
+        "type": null,
+        "oracleText": "add",
+        "cmc": null
+      },
+      "latencyMs": 2993,
+      "usage": {
+        "inputTokens": 247,
+        "outputTokens": 111
+      },
+      "effectiveQuery": "(c:rg o:\"add\")",
+      "totalCards": 96,
+      "checks": {
+        "valid": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "results": {
+          "pass": true,
+          "score": 1,
+          "detail": "96 cards"
+        },
+        "constraints": {
+          "pass": false,
+          "score": 0.59375,
+          "detail": "39 of 96 cards on page 1 break constraints, e.g. Annie Joins Up (colorIdentityWithin); Baylen, the Haymaker (colorIdentityWithin); Bruce Banner // The Incredible Hulk (colorIdentityWithin)"
+        },
+        "mustInclude": {
+          "pass": false,
+          "score": 0,
+          "detail": "missing: Rampant Growth, Cultivate, Kodama's Reach"
+        },
+        "mustExclude": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        }
+      },
+      "pass": false,
+      "score": 0.71875
+    },
+    {
+      "id": "rg-multicolor-ramp",
+      "category": "core",
+      "prompt": "red green multicolor ramp",
+      "query": "c:rg o:\"add mana or put lands onto the battlefield\"",
+      "structured": {
+        "name": null,
+        "colors": [
+          "r",
+          "g"
+        ],
+        "type": null,
+        "oracleText": "add mana or put lands onto the battlefield",
+        "cmc": null
+      },
+      "latencyMs": 2330,
+      "usage": {
+        "inputTokens": 245,
+        "outputTokens": 42
+      },
+      "effectiveQuery": "(c:rg o:\"add mana or put lands onto the battlefield\")",
+      "totalCards": 0,
+      "checks": {
+        "valid": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "results": {
+          "pass": false,
+          "score": 0,
+          "detail": "no cards returned"
+        },
+        "constraints": {
+          "pass": false,
+          "score": 0,
+          "detail": "no cards to check"
+        },
+        "mustInclude": {
+          "pass": false,
+          "score": 0,
+          "detail": "missing: Zhur-Taa Druid, Radha, Heir to Keld"
+        },
+        "mustExclude": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        }
+      },
+      "pass": false,
+      "score": 0.4
+    },
+    {
+      "id": "red-vampires",
+      "category": "core",
+      "prompt": "red vampires",
+      "query": "c:r t:Vampire",
+      "structured": {
+        "name": null,
+        "colors": [
+          "r"
+        ],
+        "type": "Vampire",
+        "oracleText": null,
+        "cmc": null
+      },
+      "latencyMs": 2074,
+      "usage": {
+        "inputTokens": 242,
+        "outputTokens": 35
+      },
+      "effectiveQuery": "(c:r t:Vampire)",
+      "totalCards": 89,
+      "checks": {
+        "valid": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "results": {
+          "pass": true,
+          "score": 1,
+          "detail": "89 cards"
+        },
+        "constraints": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "mustInclude": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "mustExclude": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        }
+      },
+      "pass": true,
+      "score": 1
+    },
+    {
+      "id": "mono-red-vampires",
+      "category": "core",
+      "prompt": "mono red vampires",
+      "query": "c:r t:Vampire",
+      "structured": {
+        "name": null,
+        "colors": [
+          "r"
+        ],
+        "type": "Vampire",
+        "oracleText": null,
+        "cmc": null
+      },
+      "latencyMs": 1746,
+      "usage": {
+        "inputTokens": 243,
+        "outputTokens": 35
+      },
+      "effectiveQuery": "(c:r t:Vampire)",
+      "totalCards": 89,
+      "checks": {
+        "valid": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "results": {
+          "pass": true,
+          "score": 1,
+          "detail": "89 cards"
+        },
+        "constraints": {
+          "pass": false,
+          "score": 0.5730337078651686,
+          "detail": "38 of 89 cards on page 1 break constraints, e.g. Anhelo, the Painter (colorsExactly); Anje Falkenrath (colorsExactly); Anje, Maid of Dishonor (colorsExactly)"
+        },
+        "mustInclude": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "mustExclude": {
+          "pass": false,
+          "score": 0.5,
+          "detail": "should not appear: Olivia Voldaren"
+        }
+      },
+      "pass": false,
+      "score": 0.8146067415730338
+    },
+    {
+      "id": "two-mana-exile",
+      "category": "core",
+      "prompt": "2 mana exile card",
+      "query": "o:\"exile\" cmc=2",
+      "structured": {
+        "name": null,
+        "colors": null,
+        "type": null,
+        "oracleText": "exile",
+        "cmc": 2
+      },
+      "latencyMs": 1394,
+      "usage": {
+        "inputTokens": 244,
+        "outputTokens": 33
+      },
+      "effectiveQuery": "(o:\"exile\" cmc=2)",
+      "totalCards": 544,
+      "checks": {
+        "valid": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "results": {
+          "pass": true,
+          "score": 1,
+          "detail": "544 cards"
+        },
+        "constraints": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "mustInclude": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "mustExclude": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        }
+      },
+      "pass": true,
+      "score": 1
+    },
+    {
+      "id": "red-haste-under-3",
+      "category": "core",
+      "prompt": "red creatures with haste under 3 mana",
+      "query": "c:r t:creature o:\"haste\" cmc=2",
+      "structured": {
+        "name": null,
+        "colors": [
+          "r"
+        ],
+        "type": "creature",
+        "oracleText": "haste",
+        "cmc": 2
+      },
+      "latencyMs": 3110,
+      "usage": {
+        "inputTokens": 248,
+        "outputTokens": 146
+      },
+      "effectiveQuery": "(c:r t:creature o:\"haste\" cmc=2)",
+      "totalCards": 132,
+      "checks": {
+        "valid": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "results": {
+          "pass": true,
+          "score": 1,
+          "detail": "132 cards"
+        },
+        "constraints": {
+          "pass": false,
+          "score": 0.6060606060606061,
+          "detail": "52 of 132 cards on page 1 break constraints, e.g. Agatha of the Vile Cauldron (keywordsAll); Akoum Stonewaker (keywordsAll); Alex Wilder, Runaway (keywordsAll)"
+        },
+        "mustInclude": {
+          "pass": false,
+          "score": 0,
+          "detail": "missing: Goblin Guide, Monastery Swiftspear, Raging Goblin"
+        },
+        "mustExclude": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        }
+      },
+      "pass": false,
+      "score": 0.7212121212121212
+    },
+    {
+      "id": "red-haste-3-or-less",
+      "category": "core",
+      "prompt": "red haste creatures 3 mana or less",
+      "query": "c:r t:creature o:\"haste\" cmc=3",
+      "structured": {
+        "name": null,
+        "colors": [
+          "r"
+        ],
+        "type": "creature",
+        "oracleText": "haste",
+        "cmc": 3
+      },
+      "latencyMs": 1463,
+      "usage": {
+        "inputTokens": 248,
+        "outputTokens": 35
+      },
+      "effectiveQuery": "(c:r t:creature o:\"haste\" cmc=3)",
+      "totalCards": 202,
+      "checks": {
+        "valid": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "results": {
+          "pass": true,
+          "score": 1,
+          "detail": "202 cards"
+        },
+        "constraints": {
+          "pass": false,
+          "score": 0.6514285714285715,
+          "detail": "61 of 175 cards on page 1 break constraints, e.g. Akki Drillmaster (keywordsAll); Arbalest Engineers (keywordsAll); Ashling, the Limitless (keywordsAll)"
+        },
+        "mustInclude": {
+          "pass": false,
+          "score": 0.5,
+          "detail": "missing: Goblin Guide"
+        },
+        "mustExclude": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        }
+      },
+      "pass": false,
+      "score": 0.8302857142857143
+    },
+    {
+      "id": "board-wipes",
+      "category": "strategy",
+      "prompt": "board wipes",
+      "query": "o:\"destroy all creatures\"",
+      "structured": {
+        "name": null,
+        "colors": null,
+        "type": null,
+        "oracleText": "destroy all creatures",
+        "cmc": null
+      },
+      "latencyMs": 1438,
+      "usage": {
+        "inputTokens": 242,
+        "outputTokens": 46
+      },
+      "effectiveQuery": "(o:\"destroy all creatures\")",
+      "totalCards": 100,
+      "checks": {
+        "valid": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "results": {
+          "pass": true,
+          "score": 1,
+          "detail": "100 cards"
+        },
+        "mustInclude": {
+          "pass": false,
+          "score": 0.6666666666666667,
+          "detail": "missing: Blasphemous Act"
+        },
+        "mustExclude": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        }
+      },
+      "pass": false,
+      "score": 0.9166666666666667
+    },
+    {
+      "id": "red-board-wipe",
+      "category": "strategy",
+      "prompt": "red board wipe",
+      "query": "c:r o:\"each creature\"",
+      "structured": {
+        "name": null,
+        "colors": [
+          "r"
+        ],
+        "type": null,
+        "oracleText": "each creature",
+        "cmc": null
+      },
+      "latencyMs": 1357,
+      "usage": {
+        "inputTokens": 243,
+        "outputTokens": 34
+      },
+      "effectiveQuery": "(c:r o:\"each creature\")",
+      "totalCards": 323,
+      "checks": {
+        "valid": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "results": {
+          "pass": true,
+          "score": 1,
+          "detail": "323 cards"
+        },
+        "constraints": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "mustInclude": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "mustExclude": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        }
+      },
+      "pass": true,
+      "score": 1
+    },
+    {
+      "id": "cheap-counterspells",
+      "category": "strategy",
+      "prompt": "cheap counterspells",
+      "query": "o:\"counter target spell\"",
+      "structured": {
+        "name": null,
+        "colors": null,
+        "type": null,
+        "oracleText": "counter target spell",
+        "cmc": null
+      },
+      "latencyMs": 3023,
+      "usage": {
+        "inputTokens": 244,
+        "outputTokens": 127
+      },
+      "effectiveQuery": "(o:\"counter target spell\")",
+      "totalCards": 297,
+      "checks": {
+        "valid": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "results": {
+          "pass": true,
+          "score": 1,
+          "detail": "297 cards"
+        },
+        "constraints": {
+          "pass": false,
+          "score": 0.7028571428571428,
+          "detail": "52 of 175 cards on page 1 break constraints, e.g. Access Denied (mvLte); Artistic Refusal (mvLte); Assert Authority (mvLte)"
+        },
+        "mustInclude": {
+          "pass": false,
+          "score": 0.6666666666666667,
+          "detail": "missing: Negate"
+        },
+        "mustExclude": {
+          "pass": false,
+          "score": 0,
+          "detail": "should not appear: Desertion"
+        }
+      },
+      "pass": false,
+      "score": 0.673904761904762
+    },
+    {
+      "id": "blue-draw-engines",
+      "category": "strategy",
+      "prompt": "blue card draw engines",
+      "query": "c:u o:\"draw\"",
+      "structured": {
+        "name": null,
+        "colors": [
+          "u"
+        ],
+        "type": null,
+        "oracleText": "draw",
+        "cmc": null
+      },
+      "latencyMs": 1832,
+      "usage": {
+        "inputTokens": 244,
+        "outputTokens": 45
+      },
+      "effectiveQuery": "(c:u o:\"draw\")",
+      "totalCards": 1732,
+      "checks": {
+        "valid": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "results": {
+          "pass": true,
+          "score": 1,
+          "detail": "1732 cards"
+        },
+        "constraints": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "mustInclude": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "mustExclude": {
+          "pass": false,
+          "score": 0.5,
+          "detail": "should not appear: Divination"
+        }
+      },
+      "pass": false,
+      "score": 0.9
+    },
+    {
+      "id": "mana-rocks-commander",
+      "category": "strategy",
+      "prompt": "mana rocks for commander",
+      "query": "t:artifact o:\"add\"",
+      "structured": {
+        "name": null,
+        "colors": null,
+        "type": "artifact",
+        "oracleText": "add",
+        "cmc": null
+      },
+      "latencyMs": 1396,
+      "usage": {
+        "inputTokens": 244,
+        "outputTokens": 32
+      },
+      "effectiveQuery": "(t:artifact o:\"add\")",
+      "totalCards": 644,
+      "checks": {
+        "valid": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "results": {
+          "pass": true,
+          "score": 1,
+          "detail": "644 cards"
+        },
+        "constraints": {
+          "pass": false,
+          "score": 0.9085714285714286,
+          "detail": "16 of 175 cards on page 1 break constraints, e.g. Abyssal Lotus (legal); Adherent's Heirloom (legal); Applied Aeronautics (legal)"
+        },
+        "mustInclude": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "mustExclude": {
+          "pass": false,
+          "score": 0.5,
+          "detail": "should not appear: Mana Crypt"
+        }
+      },
+      "pass": false,
+      "score": 0.8817142857142857
+    },
+    {
+      "id": "graveyard-hate",
+      "category": "strategy",
+      "prompt": "graveyard hate",
+      "query": "o:\"/(exile[^.]*graveyard|cards?[^.]*would be put into[^.]*graveyard|cards?[^.]*in graveyards?[^.]*lose all abilities|players? can't[^.]*from graveyards?|creature cards?[^.]*in graveyards?[^.]*can't enter)/\"",
+      "structured": {
+        "name": null,
+        "colors": null,
+        "type": null,
+        "oracleText": "/(exile[^.]*graveyard|cards?[^.]*would be put into[^.]*graveyard|cards?[^.]*in graveyards?[^.]*lose all abilities|players? can't[^.]*from graveyards?|creature cards?[^.]*in graveyards?[^.]*can't enter)/",
+        "cmc": null
+      },
+      "latencyMs": 2582,
+      "usage": {
+        "inputTokens": 243,
+        "outputTokens": 98
+      },
+      "effectiveQuery": "(o:\"/(exile[^.]*graveyard|cards?[^.]*would be put into[^.]*graveyard|cards?[^.]*in graveyards?[^.]*lose all abilities|players? can't[^.]*from graveyards?|creature cards?[^.]*in graveyards?[^.]*can't enter)/\")",
+      "totalCards": 0,
+      "checks": {
+        "valid": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "results": {
+          "pass": false,
+          "score": 0,
+          "detail": "no cards returned"
+        },
+        "mustInclude": {
+          "pass": false,
+          "score": 0,
+          "detail": "missing: Rest in Peace, Tormod's Crypt, Relic of Progenitus"
+        },
+        "mustExclude": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        }
+      },
+      "pass": false,
+      "score": 0.5
+    },
+    {
+      "id": "play-from-exile",
+      "category": "strategy",
+      "prompt": "cards that let me play cards from exile",
+      "query": "o:\"play cards from exile\"",
+      "structured": {
+        "name": null,
+        "colors": null,
+        "type": null,
+        "oracleText": "play cards from exile",
+        "cmc": null
+      },
+      "latencyMs": 1893,
+      "usage": {
+        "inputTokens": 248,
+        "outputTokens": 35
+      },
+      "effectiveQuery": "(o:\"play cards from exile\")",
+      "totalCards": 0,
+      "checks": {
+        "valid": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "results": {
+          "pass": false,
+          "score": 0,
+          "detail": "no cards returned"
+        },
+        "mustInclude": {
+          "pass": false,
+          "score": 0,
+          "detail": "missing: Light Up the Stage, Prosper, Tome-Bound"
+        },
+        "mustExclude": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        }
+      },
+      "pass": false,
+      "score": 0.5
+    },
+    {
+      "id": "black-tutors",
+      "category": "strategy",
+      "prompt": "black tutors",
+      "query": "c:b o:\"search your library\"",
+      "structured": {
+        "name": null,
+        "colors": [
+          "b"
+        ],
+        "type": null,
+        "oracleText": "search your library",
+        "cmc": null
+      },
+      "latencyMs": 1395,
+      "usage": {
+        "inputTokens": 242,
+        "outputTokens": 35
+      },
+      "effectiveQuery": "(c:b o:\"search your library\")",
+      "totalCards": 130,
+      "checks": {
+        "valid": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "results": {
+          "pass": true,
+          "score": 1,
+          "detail": "130 cards"
+        },
+        "constraints": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "mustInclude": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "mustExclude": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        }
+      },
+      "pass": true,
+      "score": 1
+    },
+    {
+      "id": "sac-outlets",
+      "category": "strategy",
+      "prompt": "sac outlets",
+      "query": "o:\"Sacrifice a creature\"",
+      "structured": {
+        "name": null,
+        "colors": null,
+        "type": null,
+        "oracleText": "Sacrifice a creature",
+        "cmc": null
+      },
+      "latencyMs": 1608,
+      "usage": {
+        "inputTokens": 243,
+        "outputTokens": 47
+      },
+      "effectiveQuery": "(o:\"Sacrifice a creature\")",
+      "totalCards": 337,
+      "checks": {
+        "valid": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "results": {
+          "pass": true,
+          "score": 1,
+          "detail": "337 cards"
+        },
+        "mustInclude": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "mustExclude": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        }
+      },
+      "pass": true,
+      "score": 1
+    },
+    {
+      "id": "jeskai-treasure-doublers",
+      "category": "strategy",
+      "prompt": "Non-creature treasure doublers in Jeskai",
+      "query": "c:wur t:-creature o:\"/twice that many (of those )?(treasure )?tokens/\"",
+      "structured": {
+        "name": null,
+        "colors": [
+          "w",
+          "u",
+          "r"
+        ],
+        "type": "-creature",
+        "oracleText": "/twice that many (of those )?(treasure )?tokens/",
+        "cmc": null
+      },
+      "latencyMs": 9583,
+      "usage": {
+        "inputTokens": 249,
+        "outputTokens": 429
+      },
+      "effectiveQuery": "(c:wur t:-creature o:\"/twice that many (of those )?(treasure )?tokens/\")",
+      "totalCards": 0,
+      "checks": {
+        "valid": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "results": {
+          "pass": false,
+          "score": 0,
+          "detail": "no cards returned"
+        },
+        "constraints": {
+          "pass": false,
+          "score": 0,
+          "detail": "no cards to check"
+        },
+        "mustInclude": {
+          "pass": false,
+          "score": 0,
+          "detail": "missing: Anointed Procession, Elspeth, Storm Slayer"
+        },
+        "mustExclude": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        }
+      },
+      "pass": false,
+      "score": 0.4
+    },
+    {
+      "id": "name-sol-ring",
+      "category": "names",
+      "prompt": "Sol Ring",
+      "query": "!\"Sol Ring\"",
+      "structured": {
+        "name": "Sol Ring",
+        "colors": null,
+        "type": null,
+        "oracleText": null,
+        "cmc": null
+      },
+      "latencyMs": 1399,
+      "usage": {
+        "inputTokens": 242,
+        "outputTokens": 33
+      },
+      "effectiveQuery": "!\"Sol Ring\"",
+      "totalCards": 1,
+      "checks": {
+        "valid": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "results": {
+          "pass": true,
+          "score": 1,
+          "detail": "1 cards"
+        },
+        "constraints": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "mustInclude": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        }
+      },
+      "pass": true,
+      "score": 1
+    },
+    {
+      "id": "name-typo-lightning-bolt",
+      "category": "names",
+      "prompt": "lightening bolt",
+      "query": "!\"Lightning Bolt\"",
+      "structured": {
+        "name": "Lightning Bolt",
+        "colors": null,
+        "type": null,
+        "oracleText": null,
+        "cmc": null
+      },
+      "latencyMs": 1378,
+      "usage": {
+        "inputTokens": 243,
+        "outputTokens": 33
+      },
+      "effectiveQuery": "!\"Lightning Bolt\"",
+      "totalCards": 2,
+      "checks": {
+        "valid": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "results": {
+          "pass": true,
+          "score": 1,
+          "detail": "2 cards"
+        },
+        "constraints": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "mustInclude": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        }
+      },
+      "pass": true,
+      "score": 1
+    },
+    {
+      "id": "name-teferi",
+      "category": "names",
+      "prompt": "teferi",
+      "query": "!\"Teferi\"",
+      "structured": {
+        "name": "Teferi",
+        "colors": null,
+        "type": null,
+        "oracleText": null,
+        "cmc": null
+      },
+      "latencyMs": 1400,
+      "usage": {
+        "inputTokens": 243,
+        "outputTokens": 34
+      },
+      "effectiveQuery": "Teferi",
+      "totalCards": 32,
+      "checks": {
+        "valid": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "results": {
+          "pass": true,
+          "score": 1,
+          "detail": "32 cards"
+        },
+        "constraints": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "mustInclude": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        }
+      },
+      "pass": true,
+      "score": 1
+    },
+    {
+      "id": "dfc-werewolves",
+      "category": "dfc",
+      "prompt": "double faced werewolves",
+      "query": "t:Werewolf",
+      "structured": {
+        "name": null,
+        "colors": null,
+        "type": "Werewolf",
+        "oracleText": null,
+        "cmc": null
+      },
+      "latencyMs": 4233,
+      "usage": {
+        "inputTokens": 244,
+        "outputTokens": 185
+      },
+      "effectiveQuery": "(t:Werewolf)",
+      "totalCards": 81,
+      "checks": {
+        "valid": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "results": {
+          "pass": true,
+          "score": 1,
+          "detail": "81 cards"
+        },
+        "constraints": {
+          "pass": false,
+          "score": 0.9135802469135803,
+          "detail": "7 of 81 cards on page 1 break constraints, e.g. Edgar, Moonlit Sovereign (layoutIn); Greater Werewolf (layoutIn); Lesser Werewolf (layoutIn)"
+        },
+        "mustInclude": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "mustExclude": {
+          "pass": false,
+          "score": 0,
+          "detail": "should not appear: Werewolf Pack Leader"
+        }
+      },
+      "pass": false,
+      "score": 0.7827160493827161
+    },
+    {
+      "id": "mdfc-lands",
+      "category": "dfc",
+      "prompt": "modal double faced lands",
+      "query": "t:land",
+      "structured": {
+        "name": null,
+        "colors": null,
+        "type": "land",
+        "oracleText": null,
+        "cmc": null
+      },
+      "latencyMs": 3015,
+      "usage": {
+        "inputTokens": 244,
+        "outputTokens": 125
+      },
+      "effectiveQuery": "(t:land)",
+      "totalCards": 1263,
+      "checks": {
+        "valid": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "results": {
+          "pass": true,
+          "score": 1,
+          "detail": "1263 cards"
+        },
+        "constraints": {
+          "pass": false,
+          "score": 0.06857142857142862,
+          "detail": "163 of 175 cards on page 1 break constraints, e.g. Abandoned Air Temple (layoutIn); Abandoned Campground (layoutIn); Abandoned Outpost (layoutIn)"
+        },
+        "mustInclude": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "mustExclude": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        }
+      },
+      "pass": false,
+      "score": 0.8137142857142857
+    },
+    {
+      "id": "name-delver",
+      "category": "dfc",
+      "prompt": "delver",
+      "query": "!\"Delver of Secrets\"",
+      "structured": {
+        "name": "Delver of Secrets",
+        "colors": null,
+        "type": null,
+        "oracleText": null,
+        "cmc": null
+      },
+      "latencyMs": 1405,
+      "usage": {
+        "inputTokens": 242,
+        "outputTokens": 35
+      },
+      "effectiveQuery": "!\"Delver of Secrets\"",
+      "totalCards": 1,
+      "checks": {
+        "valid": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "results": {
+          "pass": true,
+          "score": 1,
+          "detail": "1 cards"
+        },
+        "constraints": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "mustInclude": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        }
+      },
+      "pass": true,
+      "score": 1
+    },
+    {
+      "id": "pauper-removal",
+      "category": "format",
+      "prompt": "pauper legal removal",
+      "query": "o:\"destroy target\"",
+      "structured": {
+        "name": null,
+        "colors": null,
+        "type": null,
+        "oracleText": "destroy target",
+        "cmc": null
+      },
+      "latencyMs": 2311,
+      "usage": {
+        "inputTokens": 244,
+        "outputTokens": 82
+      },
+      "effectiveQuery": "(o:\"destroy target\")",
+      "totalCards": 1207,
+      "checks": {
+        "valid": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "results": {
+          "pass": true,
+          "score": 1,
+          "detail": "1207 cards"
+        },
+        "constraints": {
+          "pass": false,
+          "score": 0.44571428571428573,
+          "detail": "97 of 175 cards on page 1 break constraints, e.g. Aberrant (legal); Abolish (legal); Abrupt Decay (legal)"
+        },
+        "mustInclude": {
+          "pass": false,
+          "score": 0.33333333333333337,
+          "detail": "missing: Lightning Bolt, Journey to Nowhere"
+        },
+        "mustExclude": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        }
+      },
+      "pass": false,
+      "score": 0.7558095238095238
+    },
+    {
+      "id": "modern-white-one-drops",
+      "category": "format",
+      "prompt": "modern playable 1 drops in white",
+      "query": "c:w cmc=1",
+      "structured": {
+        "name": null,
+        "colors": [
+          "w"
+        ],
+        "type": null,
+        "oracleText": null,
+        "cmc": 1
+      },
+      "latencyMs": 1695,
+      "usage": {
+        "inputTokens": 247,
+        "outputTokens": 33
+      },
+      "effectiveQuery": "(c:w cmc=1)",
+      "totalCards": 677,
+      "checks": {
+        "valid": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "results": {
+          "pass": true,
+          "score": 1,
+          "detail": "677 cards"
+        },
+        "constraints": {
+          "pass": false,
+          "score": 0.7142857142857143,
+          "detail": "50 of 175 cards on page 1 break constraints, e.g. Aang's Defense (legal); Abu Ja'far (legal); Adorable Kitten (legal)"
+        },
+        "mustInclude": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "mustExclude": {
+          "pass": false,
+          "score": 0,
+          "detail": "should not appear: Mother of Runes, Swords to Plowshares"
+        }
+      },
+      "pass": false,
+      "score": 0.7428571428571429
+    },
+    {
+      "id": "banned-in-commander",
+      "category": "format",
+      "prompt": "banned in commander",
+      "query": "",
+      "effectiveQuery": null,
+      "structured": {
+        "name": null,
+        "colors": null,
+        "type": null,
+        "oracleText": null,
+        "cmc": null
+      },
+      "latencyMs": 1405,
+      "usage": {
+        "inputTokens": 244,
+        "outputTokens": 32
+      },
+      "totalCards": null,
+      "checks": {
+        "valid": {
+          "pass": false,
+          "score": 0,
+          "detail": "translation produced an empty query"
+        }
+      },
+      "pass": false,
+      "score": 0
+    },
+    {
+      "id": "makes-treasure",
+      "category": "vague",
+      "prompt": "stuff that makes treasure",
+      "query": "o:\"/creat(e|es|ed|ing)[^.]*treasure tokens?/\"",
+      "structured": {
+        "name": null,
+        "colors": null,
+        "type": null,
+        "oracleText": "/creat(e|es|ed|ing)[^.]*treasure tokens?/",
+        "cmc": null
+      },
+      "latencyMs": 1996,
+      "usage": {
+        "inputTokens": 244,
+        "outputTokens": 59
+      },
+      "effectiveQuery": "(o:\"/creat(e|es|ed|ing)[^.]*treasure tokens?/\")",
+      "totalCards": 0,
+      "checks": {
+        "valid": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "results": {
+          "pass": false,
+          "score": 0,
+          "detail": "no cards returned"
+        },
+        "mustInclude": {
+          "pass": false,
+          "score": 0,
+          "detail": "missing: Dockside Extortionist, Smothering Tithe, Goldspan Dragon"
+        },
+        "mustExclude": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        }
+      },
+      "pass": false,
+      "score": 0.5
+    },
+    {
+      "id": "big-dumb-green",
+      "category": "vague",
+      "prompt": "big dumb green creatures",
+      "query": "c:g t:creature",
+      "structured": {
+        "name": null,
+        "colors": [
+          "g"
+        ],
+        "type": "creature",
+        "oracleText": null,
+        "cmc": null
+      },
+      "latencyMs": 1513,
+      "usage": {
+        "inputTokens": 244,
+        "outputTokens": 34
+      },
+      "effectiveQuery": "(c:g t:creature)",
+      "totalCards": 4572,
+      "checks": {
+        "valid": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "results": {
+          "pass": true,
+          "score": 1,
+          "detail": "4572 cards"
+        },
+        "constraints": {
+          "pass": false,
+          "score": 0.24571428571428566,
+          "detail": "132 of 175 cards on page 1 break constraints, e.g. Aang, A Lot to Learn (powerGte); Aang, at the Crossroads // Aang, Destined Savior (powerGte); Aatchik, Emerald Radian (powerGte)"
+        },
+        "mustInclude": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "mustExclude": {
+          "pass": false,
+          "score": 0,
+          "detail": "should not appear: Llanowar Elves"
+        }
+      },
+      "pass": false,
+      "score": 0.6491428571428571
+    },
+    {
+      "id": "punish-drawing",
+      "category": "vague",
+      "prompt": "cards that punish people for drawing",
+      "query": "o:\"whenever an opponent draws a card\"",
+      "structured": {
+        "name": null,
+        "colors": null,
+        "type": null,
+        "oracleText": "whenever an opponent draws a card",
+        "cmc": null
+      },
+      "latencyMs": 3588,
+      "usage": {
+        "inputTokens": 246,
+        "outputTokens": 126
+      },
+      "effectiveQuery": "(o:\"whenever an opponent draws a card\")",
+      "totalCards": 16,
+      "checks": {
+        "valid": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "results": {
+          "pass": true,
+          "score": 1,
+          "detail": "16 cards"
+        },
+        "mustInclude": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "mustExclude": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        }
+      },
+      "pass": true,
+      "score": 1
+    },
+    {
+      "id": "orzhov-lifegain-payoffs",
+      "category": "vague",
+      "prompt": "lifegain payoffs in orzhov",
+      "query": "c:wb o:\"whenever you gain life\"",
+      "structured": {
+        "name": null,
+        "colors": [
+          "w",
+          "b"
+        ],
+        "type": null,
+        "oracleText": "whenever you gain life",
+        "cmc": null
+      },
+      "latencyMs": 1511,
+      "usage": {
+        "inputTokens": 249,
+        "outputTokens": 39
+      },
+      "effectiveQuery": "(c:wb o:\"whenever you gain life\")",
+      "totalCards": 9,
+      "checks": {
+        "valid": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "results": {
+          "pass": true,
+          "score": 1,
+          "detail": "9 cards"
+        },
+        "constraints": {
+          "pass": false,
+          "score": 0.8888888888888888,
+          "detail": "1 of 9 cards on page 1 break constraints, e.g. Oloro, Ageless Ascetic (colorIdentityWithin)"
+        },
+        "mustInclude": {
+          "pass": false,
+          "score": 0,
+          "detail": "missing: Ajani's Pridemate, Vito, Thorn of the Dusk Rose, Sanguine Bond"
+        },
+        "mustExclude": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        }
+      },
+      "pass": false,
+      "score": 0.7777777777777778
+    },
+    {
+      "id": "purple-creatures",
+      "category": "empty",
+      "prompt": "purple creatures",
+      "query": "t:creature",
+      "structured": {
+        "name": null,
+        "colors": null,
+        "type": "creature",
+        "oracleText": null,
+        "cmc": null
+      },
+      "latencyMs": 1545,
+      "usage": {
+        "inputTokens": 242,
+        "outputTokens": 45
+      },
+      "effectiveQuery": "(t:creature)",
+      "totalCards": 19007,
+      "checks": {
+        "valid": {
+          "pass": true,
+          "score": 1,
+          "detail": ""
+        },
+        "results": {
+          "pass": false,
+          "score": 0,
+          "detail": "expected no cards, got 19007"
+        }
+      },
+      "pass": false,
+      "score": 0.5
+    }
+  ]
+}
