@@ -178,7 +178,9 @@ async function searchLikeTheApp(query: string) {
 
 const sorted = (letters: string[]) => [...letters].sort().join('');
 const cardColors = (c: Card) => c.colors ?? [...new Set((c.card_faces ?? []).flatMap((f) => f.colors ?? []))];
-const cardPower = (c: Card) => Number(c.power ?? c.card_faces?.[0]?.power);
+// Highest power of any face: Scryfall's pow>= matches a card when either face qualifies
+const cardPower = (c: Card) =>
+    Math.max(...[c.power, ...(c.card_faces ?? []).map((f) => f.power)].map(Number).filter((n) => !Number.isNaN(n)), -Infinity);
 const hasName = (c: Card, name: string) =>
     [c.name, ...c.name.split(' // ')].some((n) => n.toLowerCase() === name.toLowerCase());
 

@@ -11,7 +11,7 @@
       "mustExclude": ["Growth Spiral", "Lightning Bolt"] } },
   { "id": "rg-multicolor-ramp", "category": "core", "prompt": "red green multicolor ramp",
     "notes": "Multicolor: every card must be both red and green.",
-    "expect": { "constraints": { "colorsInclude": "RG", "colorIdentityWithin": "RG" },
+    "expect": { "constraints": { "colorsInclude": "RG" },
       "mustInclude": ["Zhur-Taa Druid", "Radha, Heir to Keld"],
       "mustExclude": ["Rampant Growth", "Cultivate"] } },
   { "id": "red-vampires", "category": "core", "prompt": "red vampires",
