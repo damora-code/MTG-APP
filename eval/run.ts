@@ -72,7 +72,9 @@ interface CaseResult {
     prompt: string;
     query: string | null;
     effectiveQuery: string | null;
-    structured: TranslateResult['structured'] | null;
+    interpretation: string | null;
+    assumptions: string[];
+    noMatchReason: string | null;
     latencyMs: number | null;
     usage: TranslateResult['usage'];
     totalCards: number | null;
@@ -224,13 +226,24 @@ async function scoreCase(c: EvalCase, t: TranslateResult | Error): Promise<CaseR
             score: list.reduce((sum, x) => sum + x.score, 0) / list.length,
         };
     };
-    const empty = { query: null, effectiveQuery: null, structured: null, latencyMs: null, usage: null, totalCards: null };
+    const empty = {
+        query: null, effectiveQuery: null, interpretation: null, assumptions: [], noMatchReason: null,
+        latencyMs: null, usage: null, totalCards: null,
+    };
 
     if (t instanceof Error) return finish({ ...empty, checks: { valid: fail(`translation failed: ${t.message}`) } });
 
-    const info = { query: t.query, structured: t.structured, latencyMs: t.latencyMs, usage: t.usage };
-    if (!t.query.trim()) {
-        return finish({ ...empty, ...info, checks: { valid: fail('translation produced an empty query') } });
+    const info = {
+        query: t.query, interpretation: t.interpretation, assumptions: t.assumptions, noMatchReason: t.noMatchReason,
+        latencyMs: t.latencyMs, usage: t.usage,
+    };
+    // No query means the model says nothing can match. Right for "empty" cases, wrong for the rest.
+    if (!t.query) {
+        const reason = `no query: ${t.noMatchReason}`;
+        const checks = c.expect.empty
+            ? { valid: ok(), results: ok(reason) }
+            : { valid: ok(), results: fail(reason) };
+        return finish({ ...empty, ...info, totalCards: 0, checks });
     }
 
     const { effective, result } = await searchLikeTheApp(t.query);

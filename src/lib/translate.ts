@@ -6,12 +6,12 @@ import OpenAI from 'openai';
 
 export const DEFAULT_MODEL = 'gpt-6.2-sol';
 
-export interface StructuredSearch {
-    name: string | null;
-    colors: string[] | null;
-    type: string | null;
-    oracleText: string | null;
-    cmc: number | null;
+// What the model returns (see RESPONSE_SCHEMA)
+export interface Translation {
+    query: string | null; // null when no Magic card can match the request
+    interpretation: string; // one sentence: how the request was understood
+    assumptions: string[]; // judgment calls made on vague words
+    noMatchReason: string | null; // set only when query is null
 }
 
 export interface TranslateOptions {
@@ -19,9 +19,8 @@ export interface TranslateOptions {
     model?: string;
 }
 
-export interface TranslateResult {
-    query: string;
-    structured: StructuredSearch;
+export interface TranslateResult extends Translation {
+    query: string; // '' when the request cannot match any card
     model: string;
     latencyMs: number;
     usage: { inputTokens: number; outputTokens: number } | null;
@@ -33,47 +32,59 @@ export class EmptyResponseError extends Error {
     }
 }
 
-export const SYSTEM_PROMPT = `You are a Magic: The Gathering search assistant. 
-Convert user queries into structured search parameters.
+export const SYSTEM_PROMPT = `You translate what a Magic: The Gathering player types into one Scryfall search query.
 
-- If the user is clearly asking for a **specific card** (e.g., "Delver of Secrets", "Questing Beast", "Black Lotus"), ONLY populate the 'name' field with the full card name and set every other field to null.
-- If the user asks for something more descriptive (e.g., "4 mana green creature"), populate the other fields (colors, type, oracleText, cmc) and set 'name' to null. Use null for any field the user did not mention.
-- Colors are single letters: w, u, b, r, g.
-- For flip cards or double-faced cards, just provide the primary name.`;
+Return JSON with:
+- query: the Scryfall query, or null if no Magic card could possibly match.
+- interpretation: one short sentence saying how you understood the request.
+- assumptions: the judgment calls you made on vague words (empty list if none).
+- noMatchReason: null, unless query is null. Then one short, friendly sentence saying why.
+
+# Scryfall syntax you may use
+Terms are joined by spaces (AND). Use "or" with parentheses for alternatives, and a leading - to negate a term.
+- Exact card name: !"Lightning Bolt"
+- Words in the name: name:jace (or just the bare word)
+- Colors of the card: c:r (is red, may have other colors), c=r (exactly red), c>=rg (at least red and green), c=rg (exactly red and green), c:m (multicolor), c:c (colorless)
+- Color identity (what a deck may contain): id<=rg (fits in a red-green deck), id=rg
+- Mana value: mv=2, mv<3, mv<=3, mv>=6
+- Power and toughness: pow>=5, tou<=2
+- Type, subtype, supertype: t:creature, t:vampire, t:legendary, -t:creature
+- Keyword ability the card itself has: kw:haste, kw:flying
+- Rules text: o:"draw a card". One short phrase per o: term. Use ~ for the card's own name. Regex goes between slashes, never inside quotes: o:/create .* treasure/
+- Format legality: f:commander, f:modern, f:pauper. Banned cards: banned:commander
+- Double-faced cards: is:transform (transforming), is:mdfc (modal double-faced), is:dfc (any)
+- Other: r:common, is:permanent, is:spell
+
+# Rules
+1. Specific card. If the player names one card, even misspelled or partly, return only !"Full Correct Name". If the words are a character or part of many card names (a planeswalker's first name, a legend's name), search names instead: name:jace.
+2. Color or color identity.
+   - A plain color word describes the card's color: "blue" is c:u, and multicolor cards that include blue still count.
+   - "mono", "only" or "just" a color means exactly that color: c=u.
+   - Two colors named together as "multicolor", "gold" or "X and Y" cards means the card is both: c=rg.
+   - Guild, shard and wedge names (Azorius, Gruul, Jeskai, Abzan...), and any request for a deck, mean color identity: id<=ur. Use the letters w, u, b, r, g.
+3. Numbers. "N mana", "costs N", "N drop" is mv=N. "under N", "less than N" is mv<N. "N or less", "at most N", "up to N" is mv<=N. "N or more" is mv>=N. Apply the same care to power and toughness.
+4. Has versus grants. "Creatures with haste" are creatures that have the keyword: t:creature kw:haste. Only search rules text for the keyword when the player wants cards that give it to others.
+5. Formats. "for commander", "in modern", "pauper legal", "playable in X" add f:<format>. "Banned in X" is banned:<format>.
+6. Double-faced. "Double-faced", "flip" or "transforming" cards use is:transform. "Modal double-faced" or "MDFC" uses is:mdfc.
+7. Strategy words and slang (removal, mill, flicker, and so on) are not written on cards. Think of the different wordings real cards use for that effect and join them with "or" inside parentheses, for example (o:"exile target" or o:"destroy target"). Prefer a few short phrases that many cards share over one long exact sentence. Do not use otag: or function: terms.
+8. Words with more than one meaning. Decide what the player wants the card to do. "Exile" as removal targets other players' permanents; "play cards from exile" is card advantage. "Makes" a token means creating it. "Doublers" double what is created. Pick the meaning and say so in interpretation.
+9. Vague size or cost words. Turn them into a number and list it in assumptions: "cheap" is about mv<=2 or mv<=3, "big" is about pow>=5, "expensive" is about mv>=6.
+10. Only include what the player asked for. Do not add colors, types, formats or sorting they did not mention.
+11. Impossible requests. If the request names something that does not exist in Magic (a color, a card type, a format), set query to null and explain in noMatchReason. Do not drop the impossible part and search for the rest.
+12. Output only valid Scryfall syntax in query: no explanations, no trailing punctuation, balanced quotes and parentheses.`;
 
 // Strict structured output: every key is required, unused ones come back as null
 export const RESPONSE_SCHEMA = {
     type: 'object',
     properties: {
-        name: { type: ['string', 'null'] },
-        colors: { type: ['array', 'null'], items: { type: 'string' } },
-        type: { type: ['string', 'null'] },
-        oracleText: { type: ['string', 'null'] },
-        cmc: { type: ['number', 'null'] },
+        query: { type: ['string', 'null'] },
+        interpretation: { type: 'string' },
+        assumptions: { type: 'array', items: { type: 'string' } },
+        noMatchReason: { type: ['string', 'null'] },
     },
-    required: ['name', 'colors', 'type', 'oracleText', 'cmc'],
+    required: ['query', 'interpretation', 'assumptions', 'noMatchReason'],
     additionalProperties: false,
 };
-
-// Builds the Scryfall query from the model's structured answer
-export function buildScryfallQuery(data: StructuredSearch) {
-    if (data.name) {
-        return `!"${data.name}"`;
-    }
-
-    const parts: string[] = [];
-    if (Array.isArray(data.colors) && data.colors.length > 0) {
-        parts.push(`c:${data.colors.join('').toLowerCase()}`);
-    }
-
-    if (data.type) parts.push(`t:${data.type}`);
-    if (data.oracleText) parts.push(`o:"${data.oracleText}"`);
-
-    // != null so OpenAI's null (strict schema) is skipped, but cmc 0 is kept
-    if (data.cmc != null) parts.push(`cmc=${data.cmc}`);
-
-    return parts.join(' ');
-}
 
 export async function translate(prompt: string, options: TranslateOptions): Promise<TranslateResult> {
     const model = options.model || DEFAULT_MODEL;
@@ -101,11 +112,15 @@ export async function translate(prompt: string, options: TranslateOptions): Prom
     const text = completion.choices[0]?.message?.content;
     if (!text) throw new EmptyResponseError();
 
-    const structured = JSON.parse(text) as StructuredSearch;
+    const answer = JSON.parse(text) as Translation;
+    const query = (answer.query ?? '').trim();
 
     return {
-        query: buildScryfallQuery(structured),
-        structured,
+        query,
+        interpretation: answer.interpretation,
+        assumptions: answer.assumptions ?? [],
+        // No query always needs a reason the page can show
+        noMatchReason: query ? null : answer.noMatchReason || 'No Magic card can match that request.',
         model,
         latencyMs,
         usage: completion.usage
