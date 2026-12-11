@@ -27,7 +27,7 @@ interface ScryfallParams {
  */
 // Scryfall asks API clients to send a User-Agent and Accept header
 const SCRYFALL_HEADERS = {
-  'User-Agent': 'Arcana/0.1 (MTG card search)',
+  'User-Agent': 'deepScry/0.1 (MTG card search)',
   Accept: 'application/json',
 };
 
@@ -56,6 +56,12 @@ export const fetchCardsFromScryfall = async (
   // Scryfall answers a valid query that matches nothing with 404 not_found.
   // That is an empty result, not a failure.
   if (res.status === 404 && body?.code === 'not_found') return [];
+
+  // Rate limited. Scryfall's own message is a warning meant for developers, so show a plain one.
+  if (res.status === 429) {
+    console.error('Scryfall rate limit hit:', body?.details);
+    throw new Error('Card search is busy right now. Please wait a minute and try again.');
+  }
 
   const details = body?.details || `Scryfall returned HTTP ${res.status}`;
   console.error('Scryfall API error:', details);

@@ -3,9 +3,12 @@ import { fetchCardsFromScryfall, ScryfallCard } from '@/lib/scryfall';
 
 const EXACT_NAME = /^!\s*"(.+)"$/;
 
-// unique=prints returns every printing sorted by release date (newest first).
 // We pass unique/order/direction as separate URL params (not encoded into q).
+// Exact name: every printing, newest first.
 const PRINT_PARAMS = { unique: 'prints', order: 'released', direction: 'desc' };
+// Everything else: one entry per card, most played first (EDHREC rank), so a broad
+// search like "ramp" opens with the staples instead of the latest set.
+const BROWSE_PARAMS = { unique: 'cards', order: 'edhrec' };
 
 // Keep only the first (newest) printing of each card, by oracle_id
 function dedupeByOracle(prints: ScryfallCard[]) {
@@ -18,8 +21,8 @@ function dedupeByOracle(prints: ScryfallCard[]) {
     });
 }
 
-async function search(query: string) {
-    return dedupeByOracle(await fetchCardsFromScryfall(query, PRINT_PARAMS));
+async function search(query: string, params = BROWSE_PARAMS) {
+    return dedupeByOracle(await fetchCardsFromScryfall(query, params));
 }
 
 function errorMessage(err: unknown) {
@@ -48,7 +51,7 @@ export async function GET(req: NextRequest) {
     const exactMatch = q.match(EXACT_NAME);
 
     try {
-        const cards = await search(exactMatch ? q : `(${q})`);
+        const cards = exactMatch ? await search(q, PRINT_PARAMS) : await search(`(${q})`);
         if (cards.length > 0 || !exactMatch) {
             return NextResponse.json(cards);
         }

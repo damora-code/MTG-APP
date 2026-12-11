@@ -15,6 +15,8 @@ npm run eval -- --no-cache        # ignore cached Scryfall responses
 
 Needs Node 24 or later (it runs the TypeScript file directly) and `OPENAI_API_KEY` in `.dev.vars`. A full run makes one AI call per case.
 
+**PowerShell:** `npm run eval -- --flag` can drop the `--`, so the flag never reaches the script. Call the script directly instead, for example `node eval/run.ts --save-baseline`. It prints one harmless module warning that the npm script hides.
+
 ## What a case looks like
 
 ```json
