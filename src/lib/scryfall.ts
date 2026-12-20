@@ -49,15 +49,15 @@ export const fetchCardsFromScryfall = async (
       const cards = await hit.json();
       if (Array.isArray(cards)) return cards;
     }
-  } catch (err) {
-    console.warn('Scryfall cache read failed', err);
+  } catch {
+    console.warn('Scryfall cache read failed');
   }
 
   let res: Response;
   try {
     res = await fetch(url, { headers: SCRYFALL_HEADERS, cache: 'no-store' });
-  } catch (err) {
-    console.error('Network error fetching cards:', err instanceof Error ? err.message : err);
+  } catch {
+    console.error('Network error fetching cards');
     throw new Error('Failed to fetch cards from Scryfall');
   }
 
@@ -70,8 +70,8 @@ export const fetchCardsFromScryfall = async (
         await cache.put(key, Response.json(body.data, {
           headers: { 'Cache-Control': `public, max-age=${SEARCH_TTL_SECONDS}` },
         }));
-      } catch (err) {
-        console.warn('Scryfall cache write failed', err);
+      } catch {
+        console.warn('Scryfall cache write failed');
       }
     }
     return body.data;
@@ -83,11 +83,10 @@ export const fetchCardsFromScryfall = async (
 
   // Rate limited. Scryfall's own message is a warning meant for developers, so show a plain one.
   if (res.status === 429) {
-    console.error('Scryfall rate limit hit:', body?.details);
+    console.error('Scryfall rate limit hit');
     throw new Error('Card search is busy right now. Please wait a minute and try again.');
   }
 
-  const details = body?.details || `Scryfall returned HTTP ${res.status}`;
-  console.error('Scryfall API error:', details);
-  throw new Error(details);
+  console.error('Scryfall API error:', res.status);
+  throw new Error(res.status === 400 ? 'Invalid Scryfall query' : 'Card search failed');
 };

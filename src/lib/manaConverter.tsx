@@ -1,9 +1,16 @@
 'use client';
 
-import { useState, useEffect, useRef, JSX } from 'react';
+import { useState, useEffect, type JSX } from 'react';
+import Image from 'next/image';
 
 
-let cachedSymbols: any[] | null = null;
+interface ManaSymbol {
+    symbol: string;
+    svg_uri: string | null;
+    english: string;
+}
+
+let cachedSymbols: ManaSymbol[] | null = null;
 
 // Fetch and cache mana symbols from Scryfall API, then convert mana cost string to JSX elements
 export async function convertMana(manaCostString: string | undefined): Promise<JSX.Element[]> {
@@ -19,10 +26,10 @@ export async function convertMana(manaCostString: string | undefined): Promise<J
     if (!symbols) return [];
 
     return symbols.map((symbol, idx) => {
-        const match = cachedSymbols!.find((s: any) => s.symbol === symbol);
-        if (!match) return <span key={idx}>{symbol}</span>;
+        const match = cachedSymbols?.find(s => s.symbol === symbol);
+        if (!match?.svg_uri) return <span key={idx}>{symbol}</span>;
         return (
-            <img
+            <Image unoptimized width={20} height={20}
                 key={idx}
                 src={match.svg_uri}
                 alt={match.english}
@@ -56,10 +63,10 @@ export async function convertOracleText(oracleText: string | undefined): Promise
 
         // Add the symbol
         const symbol = match[0];
-        const symbolMatch = cachedSymbols!.find((s: any) => s.symbol === symbol);
-        if (symbolMatch) {
+        const symbolMatch = cachedSymbols?.find(s => s.symbol === symbol);
+        if (symbolMatch?.svg_uri) {
             parts.push(
-                <img
+                <Image unoptimized width={16} height={16}
                     key={`symbol-${lastIndex}`}
                     src={symbolMatch.svg_uri}
                     alt={symbolMatch.english}

@@ -1,4 +1,4 @@
-const { VertexAI } = require('@google-cloud/vertexai');
+import { VertexAI } from '@google-cloud/vertexai';
 
 // 1. Define the helper OUTSIDE so it's reusable
 function buildScryfallQuery(data) {

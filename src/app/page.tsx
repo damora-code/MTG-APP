@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useRef } from 'react';
+import { useState, useRef } from 'react';
 import Image from 'next/image';
 import CardProfile from '@/components/CardProfile';
 import type { Card } from '@/lib/types';
