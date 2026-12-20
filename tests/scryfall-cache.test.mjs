@@ -65,6 +65,15 @@ test('browse keys preserve filters, encoding and EDHREC ordering', async t => {
   assert.equal(params[1].get('order'), 'edhrec');
 });
 
+test('empty and oversized queries never reach Scryfall or the cache', async t => {
+  const { fetch, entries } = setup(t);
+  for (const q of ['  ', 'a'.repeat(4097)]) {
+    assert.equal((await search(q)).status, 400);
+  }
+  assert.equal(fetch.mock.callCount(), 0);
+  assert.equal(entries.size, 0);
+});
+
 test('404 stays uncached, with plain-name fallback only for the grid', async t => {
   const { fetch } = setup(t, url => url.searchParams.get('q') === 'Sol'
     ? Response.json({ data: prints })
@@ -77,10 +86,12 @@ test('404 stays uncached, with plain-name fallback only for the grid', async t =
 for (const status of [400, 429, 503, 200]) {
   test(`uncached ${status === 200 ? 'malformed success' : status} allows recovery`, async t => {
     const { fetch, entries } = setup(t);
-    fetch.mock.mockImplementationOnce(() => Response.json({}, { status }));
+    fetch.mock.mockImplementationOnce(() => Response.json({ details: 'internal detail' }, { status }));
     const failure = await search('!"Sol Ring"');
     assert.equal(failure.status, 502);
-    if (status === 429) assert.match((await failure.json()).error, /busy/);
+    const { error } = await failure.json();
+    assert.doesNotMatch(error, /internal detail/);
+    if (status === 429) assert.match(error, /busy/);
     assert.equal(entries.size, 0);
     assert.equal((await search('!"Sol Ring"')).status, 200);
     assert.equal(fetch.mock.callCount(), 2);

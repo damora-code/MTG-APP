@@ -41,9 +41,9 @@ function scryfallError(err: unknown) {
 export async function GET(req: NextRequest) {
     const q = (req.nextUrl.searchParams.get('q') || '').trim();
 
-    if (!q) {
+    if (!q || q.length > 4096) {
         return NextResponse.json(
-            { error: 'Query parameter "q" is required', source: 'request' },
+            { error: q ? 'Query too long' : 'Query parameter "q" is required', source: 'request' },
             { status: 400 }
         );
     }

@@ -64,7 +64,6 @@ export default function CardProfile({ card, onClose }: CardProfileProps) {
         ? selectedPrinting.card_faces?.[1]?.image_uris?.normal
         : card.card_faces?.[1]?.image_uris?.normal;
 
-    const displayImage = isFlipped && displayBackImage ? displayBackImage : displayFrontImage;
 
     // Fetch all printings when modal opens
     useEffect(() => {
@@ -243,7 +242,7 @@ export default function CardProfile({ card, onClose }: CardProfileProps) {
                         {/* Flavor text — per printing */}
                         {flavorText && (
                             <p className="italic text-zinc-500 text-sm border-t border-zinc-800 pt-3 mb-3">
-                                "{flavorText}"
+                                &quot;{flavorText}&quot;
                             </p>
                         )}
 
