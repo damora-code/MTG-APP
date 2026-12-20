@@ -1,5 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { fetchCardsFromScryfall, ScryfallCard } from '@/lib/scryfall';
+import { type NextRequest, NextResponse } from 'next/server';
+import { fetchCardsFromScryfall, type ScryfallCard } from '@/lib/scryfall';
 
 const EXACT_NAME = /^!\s*"(.+)"$/;
 
@@ -51,20 +51,17 @@ export async function GET(req: NextRequest) {
     const exactMatch = q.match(EXACT_NAME);
 
     try {
+        // The picker needs every printing, without deduplication or name fallback.
+        if (exactMatch && req.nextUrl.searchParams.get('prints') === '1') {
+            return NextResponse.json(await fetchCardsFromScryfall(q, PRINT_PARAMS));
+        }
         const cards = exactMatch ? await search(q, PRINT_PARAMS) : await search(`(${q})`);
         if (cards.length > 0 || !exactMatch) {
             return NextResponse.json(cards);
         }
-    } catch (err) {
-        if (!exactMatch) return scryfallError(err);
-        console.warn('Exact-name search failed:', errorMessage(err));
-    }
-
-    // Exact name found nothing (e.g. !"Valakut"): fall back to a plain search on the name
-    try {
+        // Only broaden an empty exact search. Don't retry a rate limit or outage.
         return NextResponse.json(await search(exactMatch[1]));
     } catch (err) {
-        console.error('Fallback search failed:', errorMessage(err));
         return scryfallError(err);
     }
 }

@@ -11,7 +11,7 @@ export interface ScryfallCard {
     large: string;
     art_crop: string;
   };
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 interface ScryfallParams {
@@ -20,11 +20,10 @@ interface ScryfallParams {
   direction?: string;
 }
 
-/**
- * Fetches cards from the Scryfall search API.
- * @param query   The search expression (only this part is URL-encoded as q=)
- * @param params  Optional extra URL parameters (unique, order, direction) sent as separate query params
- */
+// Temporary until searches read from D1. Cache before deduplication so the
+// grid and printing picker can reuse the same exact-name response.
+const SEARCH_TTL_SECONDS = 3 * 60 * 60;
+
 // Scryfall asks API clients to send a User-Agent and Accept header
 const SCRYFALL_HEADERS = {
   'User-Agent': 'deepScry/0.1 (MTG card search)',
@@ -41,9 +40,22 @@ export const fetchCardsFromScryfall = async (
   if (params.order) url.searchParams.set('order', params.order);
   if (params.direction) url.searchParams.set('direction', params.direction);
 
+  const key = url.href;
+  let cache: Cache | undefined;
+  try {
+    cache = await globalThis.caches?.open('scryfall-search-v1');
+    const hit = await cache?.match(key);
+    if (hit) {
+      const cards = await hit.json();
+      if (Array.isArray(cards)) return cards;
+    }
+  } catch (err) {
+    console.warn('Scryfall cache read failed', err);
+  }
+
   let res: Response;
   try {
-    res = await fetch(url, { headers: SCRYFALL_HEADERS });
+    res = await fetch(url, { headers: SCRYFALL_HEADERS, cache: 'no-store' });
   } catch (err) {
     console.error('Network error fetching cards:', err instanceof Error ? err.message : err);
     throw new Error('Failed to fetch cards from Scryfall');
@@ -51,7 +63,19 @@ export const fetchCardsFromScryfall = async (
 
   const body = await res.json().catch(() => null);
 
-  if (res.ok) return body?.data ?? [];
+  if (res.ok) {
+    if (!Array.isArray(body?.data)) throw new Error('Invalid Scryfall search response');
+    if (cache && res.status === 200) {
+      try {
+        await cache.put(key, Response.json(body.data, {
+          headers: { 'Cache-Control': `public, max-age=${SEARCH_TTL_SECONDS}` },
+        }));
+      } catch (err) {
+        console.warn('Scryfall cache write failed', err);
+      }
+    }
+    return body.data;
+  }
 
   // Scryfall answers a valid query that matches nothing with 404 not_found.
   // That is an empty result, not a failure.
