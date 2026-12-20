@@ -70,14 +70,14 @@ export default function CardProfile({ card, onClose }: CardProfileProps) {
     useEffect(() => {
         const baseName = card.name.includes('//') ? card.name.split('//')[0].trim() : card.name;
         const qParam = encodeURIComponent(`!"${baseName}"`);
-        const url = `https://api.scryfall.com/cards/search?q=${qParam}&unique=prints&order=released&direction=desc`;
+        const url = `/api/cards?q=${qParam}&prints=1`;
 
         fetch(url)
             .then(r => r.json())
             .then(data => {
-                if (data.data) {
-                    setPrintings(data.data);
-                    const first = data.data.find((p: Printing) =>
+                if (Array.isArray(data)) {
+                    setPrintings(data);
+                    const first = data.find((p: Printing) =>
                         p.image_uris?.normal || p.card_faces?.[0]?.image_uris?.normal
                     );
                     if (first) setSelectedPrinting(first);
