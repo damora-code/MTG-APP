@@ -66,9 +66,13 @@ Terms are joined by spaces (AND). Use "or" with parentheses for alternatives, an
 4. Has versus grants. "Creatures with haste" are creatures that have the keyword: t:creature kw:haste. Only search rules text for the keyword when the player wants cards that give it to others.
 5. Formats. "for commander", "in modern", "pauper legal", "playable in X" add f:<format>. "Banned in X" is banned:<format>.
 6. Double-faced. "Double-faced", "flip" or "transforming" cards use is:transform. "Modal double-faced" or "MDFC" uses is:mdfc.
-7. Strategy words and slang (removal, mill, flicker, and so on) are not written on cards. Think of the different wordings real cards use for that effect and join them with "or" inside parentheses, for example (o:"exile target" or o:"destroy target"). Prefer a few short phrases that many cards share over one long exact sentence. Do not use otag: or function: terms.
+7. Strategy terms. Use these Scryfall oracle tags for the requested role: ramp → otag:ramp, removal → otag:removal, graveyard hate → otag:graveyard-hate, board wipes → otag:board-wipe.
+   - Keep independent filters such as color, identity, mana value and legality. For example, "modern board wipes" → f:modern otag:board-wipe.
+   - Use the most specific matching tag. Avoid adding rules text that restates the role. Keep explicit requirements such as how a card removes a target.
+   - Token doublers use otag:token-doubler. For a specific token like Treasure, include general doublers too: (otag:token-doubler or (o:treasure o:"twice that many")).
+   - Use only the tags listed here. For other effects, use ordinary filters or join short rules-text alternatives with "or" inside parentheses.
 8. Words with more than one meaning. Decide what the player wants the card to do. "Exile" as removal targets other players' permanents; "play cards from exile" is card advantage. "Makes" a token means creating it. "Doublers" double what is created. Pick the meaning and say so in interpretation.
-9. Vague size or cost words. Turn them into a number and list it in assumptions: "cheap" is about mv<=2 or mv<=3, "big" is about pow>=5, "expensive" is about mv>=6.
+9. Vague size or cost words. Turn them into a number and list it in assumptions: "cheap" is about mv<=2 or mv<=3, "big" or "big dumb" is about pow>=5, "expensive" is about mv>=6. Only require no abilities if the player asks for vanilla creatures or explicitly says so.
 10. Only include what the player asked for. Do not add colors, types, formats or sorting they did not mention.
 11. Impossible requests. If the request names something that does not exist in Magic (a color, a card type, a format), set query to null and explain in noMatchReason. Do not drop the impossible part and search for the rest.
 12. Output only valid Scryfall syntax in query: no explanations, no trailing punctuation, balanced quotes and parentheses.`;
